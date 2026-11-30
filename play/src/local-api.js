@@ -6,6 +6,11 @@
   const CONSENT = 'transverse-consent-1';
   const DB = 'transverse-v1';
   const PLAYED = 'tv-has-played-v1';
+  // Sending play records (2026-11-30). Only when the site is built with a receiver address (tools/site_config.json,
+  // injected as window.TV_LOG_ENDPOINT) AND the player ticked the optional box. Otherwise nothing leaves the browser.
+  const LOG_URL = String(window.TV_LOG_ENDPOINT || '').replace(/\/+$/, '');
+  const SHARING = /^https:\/\/|^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(LOG_URL);   // http only for a local test receiver
+  const CONSENT_SHARE = 'transverse-consent-2';
   const newRunId = () => {
     const bytes = new Uint8Array(6); crypto.getRandomValues(bytes);
     return 'TV-' + [...bytes].map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -92,7 +97,7 @@
         const firstPlaythrough = !game && !readFlag();
         writeFlag();
         return {version:VERSION, interface:INTERFACE, runId:newRunId(), firstPlaythrough,
-          consent:{version:CONSENT, adult:true, agreed:true, at:new Date().toISOString()}, lang:I18N.lang,
+          consent:{version:SHARING ? CONSENT_SHARE : CONSENT, adult:true, agreed:true, share:null, at:new Date().toISOString()}, lang:I18N.lang,
           universe:1, actions:[], baseline:{}, history:[], startedAt:new Date().toISOString()};
       };
       const candidate = explicitCandidate || (newGame || !game ? fresh() : game);
@@ -107,15 +112,70 @@
     } catch (error) { notice(error.message); }
     finally { busy = false; }
   }
+  const saveData = () => ({title:'TransVerse', condition:VERSION, interface:game.interface || INTERFACE, savedAt:new Date().toISOString(),
+      ...game, records:snapshot?.files || game.baseline});
   function exportSave() {
     if (!game) throw new Error('There is no saved game yet.');
-    const data = {title:'TransVerse', condition:VERSION, interface:game.interface || INTERFACE, savedAt:new Date().toISOString(),
-      ...game, records:snapshot?.files || game.baseline};
+    const data = saveData();
     const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
     const a = document.createElement('a'); a.href = url; a.download = `transverse-${game.runId || 'local'}-u${game.universe}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url),1000);
     return {message:'Save downloaded to your device.'};
   }
+  // ---- sending the play record (only with the player's own yes; see LOG_URL above) ----
+  // 2026-11-30, user: ask at every exit, every time ("每次都要问"). When the player quits or finishes, a question asks
+  // whether to send the record (the same content as "Export saved game", gzip-compressed); yes sends it now (an upload
+  // replaces the previous one for that Universe), no sends nothing. Earlier answers are not reused. A closed tab
+  // cannot be asked, so if there are moves the player was not asked about, the next visit asks.
+  const record = (() => {
+    const allowed = () => SHARING && game && !game.dev && /^TV-[0-9A-F]{12}$/.test(game.runId || '');
+    const on = () => allowed() && game.consent?.share === true;
+    function status(ok) {
+      const el = document.getElementById('demoLocal'); if (!el || !on()) return;
+      el.textContent = T(ok ? 'Saved in this browser · sent to Encode Lab' : 'Saved in this browser · not sent yet, will retry');
+    }
+    async function gzip(text) {
+      const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    async function send() {
+      if (!on() || !game.actions.length) return false;
+      const body = await gzip(JSON.stringify(saveData()));
+      const kind = snapshot?.complete ? 'complete' : 'progress';
+      const url = `${LOG_URL}/v1/upload?run=${encodeURIComponent(game.runId)}&u=${game.universe}&kind=${kind}`;
+      try {
+        const r = await fetch(url, {method:'POST', body, mode:'cors', credentials:'omit', cache:'no-store',
+          headers:{'Content-Type':'application/octet-stream', 'X-TV-Interface':game.interface || INTERFACE, 'X-TV-Consent':game.consent?.version || '', 'X-TV-Lang':game.lang || ''}});
+        status(r.ok); return r.ok;
+      } catch (_) { status(false); return false; }
+    }
+    async function answer(share) {
+      game = {...game, consent:{...(game.consent || {}), version:CONSENT_SHARE, share, shareAt:new Date().toISOString(), askedAt:game.actions.length}};
+      try { await stored(game); } catch (_) {}
+      if (share) await send();
+    }
+    function ask() {
+      const box = document.getElementById('tvAsk');
+      if (!box) return Promise.resolve();
+      return new Promise(resolve => {
+        const done = share => { box.hidden = true; answer(share).finally(resolve); };
+        document.getElementById('tvAskYes').onclick = () => done(true);
+        document.getElementById('tvAskNo').onclick = () => done(false);
+        box.hidden = false;
+        document.getElementById('tvAskYes').focus({preventScroll: true});
+      });
+    }
+    // An exit (quit, end of the journey): always ask. A return visit: ask only about moves not yet asked about.
+    async function exit() {
+      if (!allowed() || !game.actions.length) return;
+      return ask();
+    }
+    async function returned() {
+      if (!allowed() || game.actions.length <= (game.consent?.askedAt ?? 0)) return;
+      return ask();
+    }
+    return {exit, returned};
+  })();
   // Threshold stage: the story between Universes. Beats (each marks a change, none says how the game works):
   // the front curtain rises (first entrance only); the traveller walks on and stops; from Universe II on they
   // seal the letter with the colour of the Universe just left; they look at the letter; the gap of the door
@@ -406,6 +466,7 @@
     await new Promise(resolve => {
       document.getElementById('thExport').onclick = () => { try { exportSave(); } catch (e) { notice(e.message); } };
       document.getElementById('thClose').onclick = resolve;
+      record.exit();                                   // the journey is over: ask (or send, if already agreed)
     });
     stage.hidden = true;
     stage.classList.remove('th-finale-mode', 'th-curtain-down');
@@ -463,7 +524,7 @@
       if (path === '/api/stop') {
         stopped = true;
         document.getElementById('demoWelcome').hidden = false;
-        notice('Progress saved. You may close this tab or continue.'); sync(); return {ok:true};
+        notice('Progress saved. You may close this tab or continue.'); sync(); record.exit(); return {ok:true};
       }
       if (path === '/api/export') return exportSave();
       throw new Error('Unknown local game operation.');
@@ -475,6 +536,7 @@
     sync();
   })();
   document.addEventListener('DOMContentLoaded', () => {
+    if (SHARING) document.body.dataset.share = 'on';
     const adult = document.getElementById('demoAdult'), agree = document.getElementById('demoAgree');
     const gate = () => { document.getElementById('demoNew').disabled = !(adult.checked && agree.checked); };
     adult.onchange = gate; agree.onchange = gate; gate();
@@ -533,6 +595,8 @@
       event.currentTarget.setAttribute('aria-expanded', String(!details.hidden));
     };
     document.getElementById('demoContinue').onclick = () => launch();
+    // Back after closing the tab without being asked: ask now (once the saved game is loaded).
+    initialized.then(() => record.returned());
     document.getElementById('demoBackup').onclick = () => { try { exportSave(); } catch(e) { notice(e.message); } };
     document.getElementById('demoNext').onclick = () => nextUniverse();
   });

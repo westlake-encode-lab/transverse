@@ -1137,6 +1137,18 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
 .threshold.th-finale-mode .th-shade{opacity:.25}
 .threshold.is-open .th-glow-lit{opacity:0}
 #thresholdOpen{box-shadow:0 0 0 1px rgba(242,239,232,.35)}
+/* Sending play records (2026-11-30): shown only when the site is built with a receiver address (body[data-share]). */
+.tv-share-only{display:none}
+body[data-share] .tv-share-only{display:revert}
+body[data-share] .tv-share-off{display:none}
+/* The question at an exit (2026-11-30, user): asked when the player quits or finishes, and on the next visit if the
+   tab was closed before it could be asked. Above every stage. */
+.tv-ask{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(14,13,12,.55)}
+.tv-ask[hidden]{display:none}
+.tv-ask-card{background:#FFF;color:#111;max-width:460px;width:100%;padding:28px 28px 20px;border:2px solid #111;box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.tv-ask-card h2{font:700 26px/1.15 "Anton","Space Grotesk","Helvetica Neue",Arial,sans-serif;margin:6px 0 12px;letter-spacing:.01em}
+.tv-ask-card p{margin:0 0 6px;line-height:1.55}
+.tv-ask-card .demo-buttons{margin:20px 0 6px}
 </style></head>
 <body data-setup-open="true" data-phase="idle">
 <section id="demoWelcome" class="demo-welcome" aria-labelledby="demoTitle">
@@ -1152,7 +1164,8 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
     <h1 id="demoTitle" data-i18n="taking">Taking part</h1>
     <p data-i18n="intro">TransVerse is a research benchmark from Encode Lab, Westlake University. This page lets you play it in your browser.</p>
     <ul class="demo-facts">
-      <li data-i18n="kept"><strong>What is kept.</strong> The moves you make, the notes you write, and when you started and saved. This play version keeps them only in this browser. Nothing is sent to us; you can export a copy and decide whether to share it.</li>
+      <li data-i18n="kept" class="tv-share-off"><strong>What is kept.</strong> The moves you make, the notes you write, and when you started and saved. This play version keeps them only in this browser. Nothing is sent to us; you can export a copy and decide whether to share it.</li>
+      <li data-i18n="kept-shared" class="tv-share-only"><strong>What is kept.</strong> The moves you make, the notes you write, and when you started and saved, under a random ID. They are saved in this browser. When you quit or finish, we ask whether you want to send a copy to Encode Lab for research. Nothing is sent unless you say yes.</li>
       <li data-i18n="anon"><strong>Anonymous.</strong> Your playthrough gets a random ID. No name, account or contact details are asked for. Please keep names and other identifying details out of your notes.</li>
       <li data-i18n="vol"><strong>Voluntary.</strong> You can stop at any time. A new playthrough replaces the one saved here.</li>
       <li data-i18n="lang-note" class="demo-zh-only" hidden></li>
@@ -1168,7 +1181,15 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
   <footer class="demo-feet"><img src="../assets/westlake_logo_two_line.png" alt="Westlake University"><span>Encode Lab</span></footer>
 </section>
 <nav class="demo-navigation" aria-label="Run"><span id="demoPosition">Five Universes</span><span id="demoFinish" hidden data-i18n="finish">All five Universes complete. Export your save to keep a copy.</span><span class="demo-nav-actions"><button id="demoNext" type="button" hidden>Continue</button><button id="demoShow" type="button" aria-expanded="false" aria-controls="demoDetails">Show</button></span></nav>
-<div id="demoDetails" class="demo-details" hidden><span><span data-i18n="run">Run</span> <b id="demoRunId">–</b></span><span><span data-i18n="iface">Interface</span> <b id="demoInterface">transverse-white-v15</b></span><span data-i18n="local">Saved in this browser only</span><button id="demoMotion" type="button" class="demo-motion">Motion: on</button><button id="demoLangSwitch" type="button" class="demo-motion">中文</button><span id="devJump" class="demo-dev-jump" hidden>DEV <select id="devJumpUniverse"><option value="1">U1</option><option value="2">U2</option><option value="3">U3</option><option value="4">U4</option><option value="5">U5</option></select><button id="devJumpGo" type="button" class="demo-motion">Go</button></span></div>
+<div id="demoDetails" class="demo-details" hidden><span><span data-i18n="run">Run</span> <b id="demoRunId">–</b></span><span><span data-i18n="iface">Interface</span> <b id="demoInterface">transverse-white-v15</b></span><span id="demoLocal" data-i18n="local">Saved in this browser only</span><button id="demoMotion" type="button" class="demo-motion">Motion: on</button><button id="demoLangSwitch" type="button" class="demo-motion">中文</button><span id="devJump" class="demo-dev-jump" hidden>DEV <select id="devJumpUniverse"><option value="1">U1</option><option value="2">U2</option><option value="3">U3</option><option value="4">U4</option><option value="5">U5</option></select><button id="devJumpGo" type="button" class="demo-motion">Go</button></span></div>
+<div id="tvAsk" class="tv-ask" role="dialog" aria-modal="true" aria-labelledby="tvAskTitle" hidden>
+  <div class="tv-ask-card">
+    <p class="demo-eyebrow" data-i18n="ask-eyebrow">Your play record</p>
+    <h2 id="tvAskTitle" data-i18n="ask-title">Send your play record?</h2>
+    <p data-i18n="ask-body">It holds your moves and notes under a random ID, the same as an export. Encode Lab uses it for research. If you say no, it stays only in this browser.</p>
+    <div class="demo-buttons"><button id="tvAskYes" type="button" data-i18n="ask-yes">Send it</button><button id="tvAskNo" type="button" data-i18n="ask-no">Don't send</button></div>
+  </div>
+</div>
 
 <section id="threshold" class="threshold" aria-labelledby="thresholdTitle" hidden>
   <!-- A minimal stage poster (2026-11-24): a flat wall, one thin floor line, and only four subjects —
@@ -2799,6 +2820,12 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
     run: '编号',
     iface: '界面版本',
     local: '仅保存在本浏览器',
+    'kept-shared': '<strong>保存哪些内容。</strong>你的操作、你写的笔记，以及开始和保存的时间，以随机编号保存在这个浏览器里。当你退出或走完旅程时，我们会问你是否愿意把一份副本发送给 Encode Lab 用于研究。你不同意，就不会发送任何内容。',
+    'ask-eyebrow': '你的游玩记录',
+    'ask-title': '发送你的游玩记录吗？',
+    'ask-body': '记录里是你的操作和笔记，以随机编号标识，和导出存档的内容一样。Encode Lab 会把它用于研究。如果你选择不发送，它只会留在这个浏览器里。',
+    'ask-yes': '发送',
+    'ask-no': '不发送',
   };
   // Whole phrases (dynamic labels, notices, the GUI's own labels and status lamp).
   const PHRASES = {
@@ -2810,6 +2837,8 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
     'Preparing your game… The first load downloads the browser runtime.': '正在准备游戏……第一次加载需要下载浏览器运行环境。',
     'Progress saved. You may close this tab or continue.': '进度已保存。你可以关闭页面，或继续游玩。',
     'Save downloaded to your device.': '存档已下载到你的设备。',
+    'Saved in this browser · sent to Encode Lab': '保存在本浏览器 · 已发送给 Encode Lab',
+    'Saved in this browser · not sent yet, will retry': '保存在本浏览器 · 暂未发送，稍后会重试',
     'There is no saved game yet.': '还没有存档。',
     'Browser storage is unavailable. Allow site storage to play and save your progress.': '浏览器存储不可用。请允许本站使用存储，才能游玩并保存进度。',
     'Start a new playthrough? This replaces the saved playthrough on this browser. Export it first if you want to keep it.': '要重新开始吗？这会覆盖本浏览器里的存档。如需保留，请先导出。',
@@ -4362,7 +4391,7 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
   });
   window.TVArena = Object.freeze({setPanel});
 })();
-</script><script src="src/local-api.js?v=e9c19668c2"></script>
+</script><script>window.TV_LOG_ENDPOINT = "https://transverse-logs.transverse.workers.dev";</script><script src="src/local-api.js?v=ac864cf3fd"></script>
   <script>
     'use strict';
     const $ = id => document.getElementById(id);
