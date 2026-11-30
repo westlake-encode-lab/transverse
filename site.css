@@ -1,0 +1,182 @@
+/* Fonts: Anton and Space Grotesk, SIL Open Font License 1.1 (assets/fonts/*-OFL.txt). */
+@font-face{font-family:Anton;src:url(assets/fonts/Anton-Regular.ttf) format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url(assets/fonts/SpaceGrotesk-wght.ttf) format('truetype');font-weight:300 700;font-style:normal;font-display:swap}
+/* Outer pages: white, black type, hairline rules. No Universe's style is used here. */
+:root{--tv-ease:cubic-bezier(.45,0,.25,1);--ink:#111111;--sub:#4A4A4A;--mute:#6B6B6B;--rule:#E4E4E4;--display:Anton,Impact,"Haettenschweiler","Arial Narrow Bold","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+--body:"Space Grotesk","Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:#FFFFFF;color:var(--ink)}
+body{font:17px/1.55 var(--body);min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--ink)}a:hover{color:#555}
+img{display:block}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.bar{border-bottom:1px solid var(--rule)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:20px;padding-bottom:20px}
+.mark{font:400 22px/1 var(--display);letter-spacing:.1em;text-decoration:none}
+.nav{display:flex;flex-wrap:wrap;gap:28px}
+.nav a,.small-caps{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;gap:14px;text-decoration:none;border:2px solid var(--ink);padding:14px 30px;font-size:14px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;background:#FFF;color:var(--ink)}
+.btn.solid{background:var(--ink);color:#FFF}
+.btn.solid:hover{background:#000;color:#FFF}
+.btn:hover{color:var(--ink);background:#F6F6F6}
+.btn.small{padding:10px 22px;font-size:13px;letter-spacing:.2em}
+.btn.quiet{border-color:#BDBDBD;color:var(--mute);cursor:default}
+.btn.quiet:hover{background:#FFF;color:var(--mute)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0}
+p{margin:0}
+main{flex:1 1 auto}
+.foot{border-top:1px solid var(--rule)}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding-top:28px;padding-bottom:40px}
+.foot img{height:40px;width:auto}
+.lab{font-size:13px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+
+/* Portal. */
+.portal{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px;padding:80px 24px;min-height:560px}
+.portal h1{font-size:clamp(56px,11vw,136px);line-height:1;letter-spacing:.08em;text-align:center}
+.portal-foot{padding:0 24px 56px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.portal-foot img{height:52px;width:auto}
+
+/* Welcome. */
+.hero{padding:clamp(72px,12vw,128px) 0 clamp(64px,10vw,112px);display:flex;flex-direction:column;gap:32px}
+.hero h1{max-width:1100px;font-size:clamp(40px,6.4vw,72px);line-height:1.04;letter-spacing:.02em}
+.hero p{max-width:560px;font-size:19px;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:14px}
+.mv{white-space:nowrap}/* One colour per world (2026-11-24, palette C): the original muted set reordered to fit the worlds — forest green, night navy, warm sienna (the pigment of this painting style), dusk rose, brass ochre. */
+.mv1{color:#3E6B48}.mv2{color:#2C4A6E}.mv3{color:#B85A36}.mv4{color:#B85676}.mv5{color:#A8842F}
+.split{padding:56px 0 72px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:48px}
+.split>div{min-width:0;display:flex;flex-direction:column;gap:16px}
+.split h2{font-size:40px;letter-spacing:.04em}
+.split p{color:var(--sub);max-width:620px}
+
+/* Gate. */
+.gate{max-width:1180px;padding-top:72px;padding-bottom:80px;display:flex;flex-direction:column;gap:48px}
+.gate-head{display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center}
+.gate-head h1{font-size:clamp(44px,7vw,72px);letter-spacing:.04em}
+.gate-head p{color:var(--sub)}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.door{border:1px solid var(--ink);border-radius:0;padding:clamp(28px,4vw,44px);display:flex;flex-direction:column;gap:22px}
+.door h2{font-size:48px;letter-spacing:.04em}
+.door p{color:var(--sub)}
+.door .go{display:flex;flex-direction:column;gap:12px;margin-top:auto;align-items:flex-start}
+.door .fine{font-size:14px;line-height:1.5}
+
+/* How it works. */
+.how-hero{padding:clamp(64px,10vw,104px) 0 56px;display:flex;flex-direction:column;gap:24px}
+.how-hero h1{font-size:clamp(44px,7vw,84px);line-height:1.02;letter-spacing:.02em}
+.how-hero p{max-width:620px;font-size:19px;color:var(--sub)}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.glance div{padding:28px 24px 28px 0;display:flex;flex-direction:column;gap:6px}
+.glance div+div{border-left:1px solid var(--rule);padding-left:24px}
+.glance b{font:400 64px/1 var(--display)}
+.glance span{color:var(--sub)}
+.section{padding:72px 0 24px;display:flex;flex-direction:column;gap:28px}
+.section h2{font-size:40px;letter-spacing:.04em}
+.section>p{max-width:640px;color:var(--sub)}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px 20px}
+.world{display:flex;flex-direction:column;gap:12px;margin:0}
+.world img{width:100%;aspect-ratio:3/1;object-fit:cover;object-position:center 60%;border-radius:0;background:#EEE}
+.world figcaption{display:flex;flex-direction:column;gap:2px}
+.world figcaption span:first-child{font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--mute)}
+.world figcaption span:last-child{font-weight:500}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0;border-top:1px solid var(--rule)}
+.step{padding:28px 28px 32px 0;display:flex;flex-direction:column;gap:10px}
+.step+.step{border-left:1px solid var(--rule);padding-left:28px}
+.step span{font:400 28px/1 var(--display);color:var(--mute)}
+.step h3{font-size:30px;letter-spacing:.03em}
+.step p{color:var(--sub)}
+.agents{margin:48px 0 80px;padding:40px;border:1px solid var(--ink);border-radius:0;display:flex;flex-direction:column;gap:14px}
+.agents h2{font-size:clamp(30px,4vw,44px);letter-spacing:.03em}
+.agents p{color:var(--sub);max-width:640px}
+
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .glance div+div,.step+.step{border-left:0;padding-left:0;border-top:1px solid var(--rule)}
+  .agents{padding:24px}
+}
+.grow2{flex:2 1 480px}.grow1{flex:1 1 280px}
+.stack8{display:flex;flex-direction:column;gap:8px}
+.plain-link{font-size:14px;font-weight:700}
+.muted{color:var(--mute)}
+
+/* Motion (one easing site-wide; nothing loops). Portal: the title gathers from a wider tracking, then
+   ENTER fades in; the arrow moves 4 px on hover. Welcome: the five segments of "Multiverse" take their
+   colours one after another. How it works: a light lift on the paintings. */
+@keyframes tv-gather{from{letter-spacing:.22em;opacity:0}to{letter-spacing:.08em;opacity:1}}
+@keyframes tv-fade{from{opacity:0}to{opacity:1}}
+@keyframes tv-colour{from{color:var(--ink)}}
+.portal h1{animation:tv-gather 1.8s var(--tv-ease) .2s both}
+.portal .btn{animation:tv-fade .9s var(--tv-ease) 2.3s both}
+/* Once the title has gathered, a light passes through it once: its five pairs of letters (TR·AN·SV·ER·SE) take the
+   five worlds' colours one after another, like five doors lit in turn, and return to black. */
+@keyframes tv-pass{0%,100%{color:var(--ink)}35%,55%{color:var(--pass)}}
+.portal .tw{animation:tv-pass .8s var(--tv-ease) both}
+.portal .tw1{--pass:#3E6B48;animation-delay:1.95s}.portal .tw2{--pass:#2C4A6E;animation-delay:2.08s}.portal .tw3{--pass:#B85A36;animation-delay:2.21s}
+.portal .tw4{--pass:#B85676;animation-delay:2.34s}.portal .tw5{--pass:#A8842F;animation-delay:2.47s}
+.btn svg{transition:transform .25s var(--tv-ease)}
+.btn:hover svg,.btn:focus-visible svg{transform:translateX(4px)}
+.mv span{animation:tv-colour .45s var(--tv-ease) backwards}
+/* Each piece of "Multiverse" holds its world: on hover the colour gives way to that world's painting inside the letters. */
+.mv span{background-size:cover;background-position:center;-webkit-background-clip:text;background-clip:text;transition:color .5s var(--tv-ease)}
+.mv1{background-image:url(assets/mv-u1.webp)}.mv2{background-image:url(assets/mv-u2.webp)}.mv3{background-image:url(assets/mv-u3.webp)}.mv4{background-image:url(assets/mv-u4.webp)}.mv5{background-image:url(assets/mv-u5.webp)}
+.mv span:hover{color:transparent}
+/* ENTER's door: on hover it swings open (hinge on the right, as in the game) onto the five worlds' colours. */
+.door-icon .d1{fill:#3E6B48}.door-icon .d2{fill:#2C4A6E}.door-icon .d3{fill:#B85A36}.door-icon .d4{fill:#B85676}.door-icon .d5{fill:#A8842F}
+.door-leaf{fill:currentColor;transform-box:fill-box;transform-origin:right center;transition:transform .45s var(--tv-ease)}
+.btn .door-knob{fill:#FFF}.btn.solid .door-knob{fill:var(--ink)}
+.btn:hover .door-leaf,.btn:focus-visible .door-leaf{transform:scaleX(.16)}
+.btn:hover svg.door-icon,.btn:focus-visible svg.door-icon{transform:none}
+.mv .mv1{animation-delay:.35s}.mv .mv2{animation-delay:.44s}.mv .mv3{animation-delay:.53s}.mv .mv4{animation-delay:.62s}.mv .mv5{animation-delay:.71s}
+.world img{transition:transform .35s var(--tv-ease),filter .35s var(--tv-ease)}
+.world:hover img{transform:translateY(-3px);filter:saturate(1.08)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* The path (How it works): a dotted road through the five worlds, the traveller at its start. On load the worlds
+   appear one after another along the road; still under reduced motion. */
+.pathway{margin:0 0 40px}
+.pathway svg{display:block;width:100%;height:auto}
+.pathway .pw-num{font:400 24px/1 var(--display)}
+.pathway .pw{animation:tv-fade .6s var(--tv-ease) both}
+.pathway .pw1{animation-delay:.3s}.pathway .pw2{animation-delay:.5s}.pathway .pw3{animation-delay:.7s}.pathway .pw4{animation-delay:.9s}.pathway .pw5{animation-delay:1.1s}
+.pathway .pw-path{animation:tv-fade .9s var(--tv-ease) .1s both}
+/* Five universes (How it works): where the browser supports scroll-driven animation, the paintings start pale and
+   grey and take their colour one after another as the list scrolls by, I to V. Otherwise they are simply in colour. */
+@supports (animation-timeline: view()){
+  .worlds{view-timeline-name:--worlds}
+  .world img{animation:w-colour linear both;animation-timeline:--worlds;animation-duration:auto}
+  .world:nth-child(1) img{animation-range:cover 8% cover 24%}
+  .world:nth-child(2) img{animation-range:cover 16% cover 32%}
+  .world:nth-child(3) img{animation-range:cover 24% cover 40%}
+  .world:nth-child(4) img{animation-range:cover 32% cover 48%}
+  .world:nth-child(5) img{animation-range:cover 40% cover 56%}
+}
+@keyframes w-colour{from{filter:grayscale(1) contrast(.8) brightness(1.12)}to{filter:none}}
+/* Language switch. */
+.bar-right{display:flex;align-items:center;gap:24px}
+html[lang="zh-CN"] .hero p,html[lang="zh-CN"] .split p,html[lang="zh-CN"] .door p,html[lang="zh-CN"] .step p,html[lang="zh-CN"] .how-hero p{line-height:1.75}
+html[lang="zh-CN"] .nav a,html[lang="zh-CN"] .small-caps,html[lang="zh-CN"] .eyebrow,html[lang="zh-CN"] .btn{letter-spacing:.08em}
+html[lang="zh-CN"] h1,html[lang="zh-CN"] h2,html[lang="zh-CN"] h3{font-weight:700;letter-spacing:.02em}
+
+/* EN / 中文 — always the last item, top right. The current language is bold and underlined. */
+.lang-toggle{display:inline-flex;align-items:center;gap:12px;font-size:13px;font-weight:700;letter-spacing:.12em;white-space:nowrap}
+.lang-toggle b{color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:2px}
+.lang-toggle a{color:#8A8A8A;text-decoration:none;padding-bottom:4px}
+.lang-toggle a:hover{color:var(--ink)}
+.lang-corner{position:fixed;top:26px;right:32px;z-index:5}
+/* Pages cached from an earlier release still carry a bare .lang-switch link: keep it in the corner too. */
+.lang-switch{position:fixed;top:26px;right:32px;z-index:5;font-size:13px;font-weight:700;letter-spacing:.12em;color:#8A8A8A;text-decoration:none}
+
+/* Phones (2026-11-28): the header keeps to two rows (the mark with ENTER and the language on the first, the links
+   on the second), and the Enter page keeps its space under the header. */
+@media (max-width:640px){
+  .bar .wrap{gap:12px 16px;padding-top:14px;padding-bottom:12px}
+  .bar .mark{order:1}
+  .bar .bar-right{order:2;gap:16px}
+  .bar .nav{order:3;flex:1 0 100%;flex-wrap:nowrap;gap:22px;overflow-x:auto;scrollbar-width:none}
+  .bar .nav a{white-space:nowrap;padding:4px 0}
+  .bar .wrap>.small-caps{order:3;flex:1 0 100%}
+  .bar .btn.small{padding:9px 16px}
+  .gate{padding-top:44px;padding-bottom:56px;gap:32px}
+  .door h2{font-size:40px}
+}
