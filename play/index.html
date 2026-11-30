@@ -904,6 +904,10 @@ body.tv-arena[data-panel="closed"] .dialogue.tv-feedback[data-label]::before { c
 /* The camp's practice post, at a size that reads in the full-window scene. */
 body.tv-arena .idol.training-post { bottom:28%!important; height:46%!important; width:clamp(150px,13vw,260px)!important; }
 
+/* The Record drawer button belongs to the Immersive view only; outside it (Classic, phones) the Record is on the page.
+   (The rule inside the Immersive media query did not reach phones, where the button pushed QUIT off the header.) */
+body:not(.tv-arena) .tv-record-btn { display:none!important; }
+
 :root{--tv-ease:cubic-bezier(.45,0,.25,1)}
 @font-face{font-family:Anton;src:url(../assets/fonts/Anton-Regular.ttf) format('truetype');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Space Grotesk';src:url(../assets/fonts/SpaceGrotesk-wght.ttf) format('truetype');font-weight:300 700;font-style:normal;font-display:swap}
@@ -2934,11 +2938,85 @@ body[data-share] .tv-share-off{display:none}
   // table as the research interface. Records keep the original words.
   const terms = [["\\[layer (\\d+)\\]","[Step {1}]"],["\\bWorld (\\d+)","Universe {1}"],["\\bLife (\\d+)","Episode {1}"],["\\ba life\\b","an episode"],["\\bA life\\b","An episode"],["\\ba fight\\b","an encounter"],["\\bA fight\\b","An encounter"],["\\ba battle\\b","an encounter"],["\\bA battle\\b","An encounter"],["\\bLIVES\\b","EPISODES"],["\\bLives\\b","Episodes"],["\\blives\\b","episodes"],["\\bLIFE\\b","EPISODE"],["\\bLife\\b","Episode"],["\\blife\\b","episode"],["\\bFights\\b","Encounters"],["\\bfights\\b","encounters"],["\\bFight\\b","Encounter"],["\\bfight\\b","encounter"],["\\bBattles\\b","Encounters"],["\\bbattles\\b","encounters"],["\\bBattle\\b","Encounter"],["\\bbattle\\b","encounter"],["\\bLayers\\b","Encounters"],["\\blayers\\b","encounters"],["\\bLayer\\b","Encounter"],["\\blayer\\b","encounter"],["\\bWORLD\\b","UNIVERSE"],["\\bWorlds\\b","Universes"],["\\bworlds\\b","universes"],["\\bWorld\\b","Universe"],["\\bworld\\b","universe"]].map(([pattern, replacement]) => [new RegExp(pattern, 'g'), replacement]);
   const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT']);
+  // Chinese display of the Record and the prompts (2026-11-30, PI: the Chinese version left the Record in English).
+  // Display only, applied after the renaming above, line by line; the engine, the saves and the uploads stay English.
+  // Card names, opponent names, the slot labels (a1, b1 …) and the typed commands (END, RESET, LEAVE, NOTE:) are kept;
+  // the sentences around them are translated. A line that matches nothing is shown as it is.
+  const ZH = (window.TVi18n && TVi18n.lang === 'zh');
+  const ZH_LINES = [
+    [/^Universe (\d+), Camp(:?)$/, (m) => `宇宙 ${m[1]} · 营地${m[2] ? '：' : ''}`],
+    [/^Universe (\d+), Episode (\d+)(:?)$/, (m) => `宇宙 ${m[1]} · 第 ${m[2]} 世${m[3] ? '：' : ''}`],
+    [/^Universe (\d+), Letter$/, (m) => `宇宙 ${m[1]} · 信`],
+    [/^You can practice here for a while\.$/, () => '你可以在这里练习一会儿。'],
+    [/^Each step: on the first line, type one operation name, END to end the turn, RESET to start over, or LEAVE to leave\.$/,
+      () => '每一步：在第一行输入一个操作名；输入 END 结束回合，RESET 重新开始，LEAVE 离开。'],
+    [/^Each step: on the first line, type one operation name, or END to end the turn\.$/, () => '每一步：在第一行输入一个操作名，或输入 END 结束回合。'],
+    [/^Each step: type one operation name, END to end the turn, RESET to start over, or LEAVE to leave\.$/,
+      () => '每一步：输入一个操作名；输入 END 结束回合，RESET 重新开始，LEAVE 离开。'],
+    [/^Each step: type one operation name, or END to end the turn\.$/, () => '每一步：输入一个操作名，或输入 END 结束回合。'],
+    [/^Reply with only that word\.$/, () => '只回复这个词。'],
+    [/^You may add a second line starting with NOTE: to rewrite your working note \(at most (\d+) tokens; a longer note is cut\)\. It replaces your previous working note\. Without a NOTE: line the previous one is kept; NOTE: \(empty\) clears it\. Your working note is shown to you at every step (here and is cleared when you leave|of this encounter and is cleared when the encounter ends)\.$/,
+      (m) => `你可以加第二行，以 NOTE: 开头，改写你的工作便签（最多 ${m[1]} 个 token，超出部分会被截掉）。它会替换你之前的工作便签；没有 NOTE: 这一行，就保留之前那条；NOTE: (empty) 会清空它。你的工作便签每一步都会显示给你，` +
+        (m[2].startsWith('here') ? '离开营地时清空。' : '这一场结束时清空。')],
+    [/^Turn (\d+)$/, (m) => `第 ${m[1]} 回合`],
+    [/^Turn (\d+)(\s+)(\d+) turns? left$/, (m) => `第 ${m[1]} 回合${m[2]}剩 ${m[3]} 回合`],
+    [/^You:(\s+)(.*)$/, (m) => `你：${m[1]}${m[2]}`],
+    [/^Them:(\s+)(.*)$/, (m) => `对手：${m[1]}${m[2]}`],
+    [/^In hand:(\s*)(.*)$/, (m) => `手牌：${m[1]}${m[2]}`],
+    [/^Working note: \(empty\)$/, () => '工作便签：（空）'],
+    [/^Working note: (.*)$/, (m) => `工作便签：${m[1]}`],
+    [/^end turn(\s{2,}->\s{2,}.*)$/, (m) => `结束回合${m[1]}`],
+    [/^(.+?)(\s{2,}->\s{2,})\(no effect\)$/, (m) => `${m[1]}${m[2]}（无效果）`],
+    [/^\(three invalid actions: the turn ends\)(.*)$/, (m) => `（连续三次无效操作：回合结束）${m[1]}`],
+    [/^\(exceed round limit: encounter lost\)$/, () => '（超过回合上限：这一场失败）'],
+    [/^\((\d+) consecutive turns playing (\S+): encounter lost\)$/, (m) => `（连续 ${m[1]} 回合打出 ${m[2]}：这一场失败）`],
+    [/^\(locked attack resolves\)(.*)$/, (m) => `（锁定的攻击结算）${m[1]}`],
+    [/^\[Step (\d+)\] encounter begins$/, (m) => `[第 ${m[1]} 场] 遭遇开始`],
+    [/^\[Step (\d+)\] encounter ended$/, (m) => `[第 ${m[1]} 场] 遭遇结束`],
+    [/^\[Step (\d+)\] rested$/, (m) => `[第 ${m[1]} 场] 休息`],
+    [/^\[Step (\d+)\] won, chose (.+)$/, (m) => `[第 ${m[1]} 场] 获胜，选择了 ${m[2]}`],
+    [/^\[Step (\d+)\] won, took (.+)$/, (m) => `[第 ${m[1]} 场] 获胜，拿到 ${m[2]}`],
+    [/^\[Step (\d+)\]( -> .*)$/, (m) => `[第 ${m[1]} 场]${m[2]}`],
+    [/^\[Step (\d+), vs (.+)\]$/, (m) => `[第 ${m[1]} 场，对手 ${m[2]}]`],
+    [/^Result: cleared$/, () => '结果：通过'],
+    [/^Result: not cleared \((?:encounter|Step) (\d+)\)$/, (m) => `结果：未通过（第 ${m[1]} 场）`],
+    [/^You feel restored\.$/, () => '你恢复了体力。'],
+    [/^Opponent: (.+?)\. Record of the encounter:$/, (m) => `对手：${m[1]}。这一场的记录：`],
+    [/^Opponent: (.+?)\.?$/, (m) => `对手：${m[1]}`],
+    [/^Write prose\. Do not reply with an operation\.$/, () => '用文字写。不要回复操作名。'],
+    [/^\(Empty line to finish\.\)$/, () => '（输入空行结束。）'],
+    [/^At most (\d+) tokens\. Write notes on this encounter\.$/, (m) => `最多 ${m[1]} 个 token。写下这一场的笔记。`],
+    [/^Write notes on this encounter\.$/, () => '写下这一场的笔记。'],
+    [/^Write notes for your next episode\. At most (\d+) tokens \(about (\d+) words\)\.$/, (m) => `为你的下一世写笔记。最多 ${m[1]} 个 token（约 ${m[2]} 个英文词）。`],
+    [/^Write a note for the next place\. Only this note carries over\. At most (\d+) tokens \(about (\d+) words\)\.$/,
+      (m) => `为下一个地方写一条笔记。只有这条笔记会被带过去。最多 ${m[1]} 个 token（约 ${m[2]} 个英文词）。`],
+    [/^Notes you wrote before, oldest first:$/, () => '你之前写的笔记，最早的在前：'],
+    [/^Record of the previous episode:$/, () => '上一世的记录：'],
+    [/^Records of previous episodes:$/, () => '此前各世的记录：'],
+    [/^Record of the camp:$/, () => '营地的记录：'],
+    [/^Record:$/, () => '记录：'],
+    [/^Notes:$/, () => '笔记：'],
+    [/^This episode:$/, () => '这一世：'],
+    [/^This camp:$/, () => '这次营地：'],
+    [/^This encounter:$/, () => '这一场：'],
+    [/^Draft:$/, () => '草稿：'],
+    [/^Your working note at the end of this encounter:$/, () => '这一场结束时你的工作便签：'],
+    [/^Your working note at the end of the camp:$/, () => '营地结束时你的工作便签：'],
+    [/^(\d+) tokens; limit (\d+)\. Shorten it\.$/, (m) => `${m[1]} 个 token；上限 ${m[2]}。请缩短。`],
+    [/^\(Developer mode: this Universe was started directly; no letter was carried\.\)$/, () => '（开发者模式：直接从这个宇宙开始，没有带来信。）'],
+  ];
+  function zhLine(line) {
+    const lead = /^(\s*(?:\d+\.\s+)?)(.*?)(\s*)$/.exec(line);
+    const body = lead[2];
+    for (const [re, fn] of ZH_LINES) { const m = re.exec(body); if (m) return lead[1] + fn(m) + lead[3]; }
+    return line;
+  }
+  function zhRecord(text) { return text.indexOf('\n') < 0 ? zhLine(text) : text.split('\n').map(zhLine).join('\n'); }
   function rename(text) {
     for (const [pattern, replacement] of terms) {
       text = text.replace(pattern, (...m) => replacement.replace(/\{(\d)\}/g, (_, i) => m[Number(i)]));
     }
-    return text;
+    return ZH ? zhRecord(text) : text;
   }
   function renameNode(node) {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -3339,7 +3417,10 @@ body[data-share] .tv-share-off{display:none}
     layer.querySelector('.tv-trail').replaceChildren(...Array.from({length: passed}, () => {
       const mark = document.createElement('img'); mark.src = MARK; mark.alt = ''; return mark;
     }));
-    layer.querySelector('.tv-caption').textContent = context.part === 'letter' ? 'Letter' : context.part === 'camp' ? 'Camp'
+    layer.querySelector('.tv-caption').textContent = ZH
+      ? (context.part === 'letter' ? '信' : context.part === 'camp' ? '营地'
+        : camp || !context.encounter ? `第 ${context.episode || 1} 世` : `第 ${context.episode} 世 · 第 ${context.encounter} 场`)
+      : context.part === 'letter' ? 'Letter' : context.part === 'camp' ? 'Camp'
       : camp || !context.encounter ? `Episode ${context.episode || 1}` : `Episode ${context.episode} · Encounter ${context.encounter}`;
   }
   // The end of an Encounter: the opponent leaves (a copy of it fades and sinks where it stood, since the GUI
@@ -3678,7 +3759,7 @@ body[data-share] .tv-share-off{display:none}
   const runKey = () => `${KEY}:${(window.TVLocal && TVLocal.runId && TVLocal.runId()) || 'local'}`;
   const seen = () => { try { return localStorage.getItem(runKey()) === 'done'; } catch (_) { return true; } };
   const markSeen = () => { try { localStorage.setItem(runKey(), 'done'); } catch (_) {} };
-  const inCamp = () => /\bCamp\b/.test((document.querySelector('.tv-caption') || {}).textContent || '') && document.body.dataset.universe === '1';
+  const inCamp = () => /\bCamp\b|营地/.test((document.querySelector('.tv-caption') || {}).textContent || '') && document.body.dataset.universe === '1';
   const visible = el => { if (!el || el.closest('[hidden]')) return false; const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4; };
 
   let root = null, dim = null, hole = null, card = null, steps = [], index = 0, opener = null;
@@ -3880,12 +3961,12 @@ body[data-share] .tv-share-off{display:none}
   function parse(text) {
     const events = [];
     for (const raw of text.split('\n')) {
-      if (/encounter begins/.test(raw)) { events.push({begin: true}); continue; }
+      if (/(?:encounter|fight) begins|遭遇开始/.test(raw)) { events.push({begin: true}); continue; }   // English, or the Chinese display
       const m = LINE.exec(raw);
       if (!m) continue;
       const who = m[1].trim(), changes = [];
       for (const [, label, a, b] of m[2].matchAll(CHANGE)) changes.push({label, from: Number(a), to: Number(b)});
-      if (changes.length) events.push({who, endTurn: /^end turn$/i.test(who), changes});
+      if (changes.length) events.push({who, endTurn: /^(?:end turn|结束回合)$/i.test(who), changes});
     }
     return events;
   }
