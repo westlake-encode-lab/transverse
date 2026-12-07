@@ -88,14 +88,19 @@ main{flex:1 1 auto}
 .step span{font:400 28px/1 var(--display);color:var(--mute)}
 .step h3{font-size:30px;letter-spacing:.03em}
 .step p{color:var(--sub)}
-/* How to play, step by step (2026-12-07): numbered rows, one line each; only what the game itself already says. */
-.howto{list-style:none;margin:0;padding:0;max-width:820px;counter-reset:howto;border-top:1px solid var(--rule)}
-.howto li{counter-increment:howto;display:grid;grid-template-columns:44px 150px 1fr;align-items:baseline;gap:0 16px;padding:16px 0;border-bottom:1px solid var(--rule)}
-.howto li::before{content:counter(howto,decimal-leading-zero);font:400 20px/1 var(--display);color:var(--mute)}
-.howto b{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-.howto span{color:var(--sub)}
-@media (max-width:640px){.howto li{grid-template-columns:36px 1fr}.howto span{grid-column:2}}
+/* How to play, step by step (2026-12-07): one route, the numbers joined by a dotted line like the pathway above; each
+ * label says how its step repeats; structure only, no way of thinking. */
+.howto{list-style:none;margin:0;padding:0;max-width:860px;counter-reset:howto}
+.howto li{counter-increment:howto;position:relative;display:grid;grid-template-columns:34px 170px 1fr;align-items:start;gap:0 18px;padding:0 0 30px}
+.howto li::before{content:counter(howto,decimal-leading-zero);position:relative;z-index:1;width:34px;height:34px;border:2px solid var(--ink);border-radius:50%;background:#FFF;
+  display:flex;align-items:center;justify-content:center;font:400 14px/1 var(--display)}
+.howto li:not(:last-child)::after{content:'';position:absolute;left:16px;top:38px;bottom:2px;border-left:3px dotted var(--ink)}
+.howto b{padding-top:8px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.howto b i{display:block;margin-top:6px;font-style:normal;font-weight:500;font-size:12px;letter-spacing:.06em;text-transform:none;color:var(--mute)}
+.howto span{padding-top:6px;color:var(--sub)}
+@media (max-width:640px){.howto li{grid-template-columns:34px 1fr}.howto span{grid-column:2}}
 html[lang="zh-CN"] .howto b{font-size:15px;letter-spacing:.1em}
+html[lang="zh-CN"] .howto b i{font-size:13px;letter-spacing:.04em}
 .agents{margin:48px 0 80px;padding:40px;border:1px solid var(--ink);border-radius:0;display:flex;flex-direction:column;gap:14px}
 .agents h2{font-size:clamp(30px,4vw,44px);letter-spacing:.03em}
 .agents p{color:var(--sub);max-width:640px}

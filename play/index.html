@@ -1209,7 +1209,7 @@ body[data-share] .tv-share-off{display:none}
 .tv-guide-fig{margin:2px 0 12px;padding:6px 0;background:#F6F3EC;border-radius:3px}
 .tv-guide-fig[hidden]{display:none}
 .tv-guide-fig svg{display:block;width:100%;height:auto;max-height:110px;overflow:visible}
-.tvg-step,.tvg-play,.tvg-press,.tvg-sheet,.tvg-strip,.tvg-cursor{transform-box:fill-box;transform-origin:50% 50%}
+.tvg-play,.tvg-press,.tvg-sheet,.tvg-strip,.tvg-cursor{transform-box:fill-box;transform-origin:50% 50%}
 .tvg-leaf,.tvg-pop-up,.tvg-drawer{transform-box:fill-box}
 .tvg-ink{fill:none;stroke:#161616;stroke-width:2;stroke-linejoin:round}
 .tvg-dot{fill:#161616}
@@ -1239,12 +1239,6 @@ body[data-share] .tv-share-off{display:none}
 .tvg-glow{fill:#F3C772;animation:tvg-glow 2.6s ease-in-out infinite}
 .tvg-leaf{fill:#3A3833;transform-origin:0 50%;animation:tvg-door 2.6s ease-in-out infinite}
 .tvg-frame{fill:none;stroke:#161616;stroke-width:2}
-/* the loop: play, watch, guess, find the pattern, lit one after another */
-.tvg-step .tvg-ring{animation:tvg-ring 4s ease-in-out infinite}
-.tvg-step{animation:tvg-pop 4s ease-in-out infinite}
-.tvg-n1,.tvg-n1 .tvg-ring{animation-delay:1s}.tvg-n2,.tvg-n2 .tvg-ring{animation-delay:2s}.tvg-n3,.tvg-n3 .tvg-ring{animation-delay:3s}
-@keyframes tvg-ring{0%,22%{stroke:var(--tv-accent,#3E6B48);stroke-width:2.6;fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 12%,#FFF)}30%,100%{stroke:#CFCAC0;stroke-width:1.5;fill:#FFF}}
-@keyframes tvg-pop{0%,22%{transform:scale(1.08)}30%,100%{transform:scale(1)}}
 @keyframes tvg-tag{0%,100%{opacity:1}50%{opacity:.45}}
 /* a value changes: the old digit gives way to the new one, its place flashes */
 .tvg-was{animation:tvg-out 3s ease-in-out infinite}.tvg-now{opacity:0;animation:tvg-in 3s ease-in-out infinite}
@@ -1298,6 +1292,8 @@ body[data-share] .tv-share-off{display:none}
 @keyframes tvg-out26{0%,32%{opacity:1}40%,100%{opacity:0}}
 @keyframes tvg-in26{0%,32%{opacity:0}40%,100%{opacity:1}}
 @keyframes tvg-scroll{0%,30%{transform:translateY(0)}48%,100%{transform:translateY(-10px)}}
+.tvg-walkdot{fill:var(--tv-accent,#3E6B48);animation:tvg-walk 6s ease-in-out infinite}
+@keyframes tvg-walk{0%,8%{transform:translateX(0)}22%,28%{transform:translateX(60px)}42%,48%{transform:translateX(120px)}62%,68%{transform:translateX(180px)}82%,100%{transform:translateX(240px)}}
 </style></head>
 <body data-setup-open="true" data-phase="idle">
 <section id="demoWelcome" class="demo-welcome" aria-labelledby="demoTitle">
@@ -2972,19 +2968,19 @@ body[data-share] .tv-share-off{display:none}
 
   // data-i18n keys (static markup; may hold <strong>).
   const KEYS = {
-    how: '旅途须知',
+    how: '玩法说明',
     before: '启程之前',
-    taking: '写在出发前',
+    taking: '参与说明',
     kept: '<strong>保存哪些内容。</strong>你的操作、你写的笔记，以及开始和保存的时间。这个游玩版本只把它们保存在你的浏览器里，不会发送给我们；你可以导出一份，自行决定是否分享。',
     anon: '<strong>匿名。</strong>每次游玩会得到一个随机编号。我们不收集姓名、账号或联系方式。请不要在笔记里写姓名或其他能识别身份的信息。',
     vol: '<strong>自愿。</strong>你可以随时停止。重新开始会覆盖这里保存的游玩。',
-    'lang-note': '<strong>语言。</strong>界面是中文的；游戏里的提示、记录、卡牌名和指令保持英文，与研究使用的版本一致。',
+    'lang-note': '<strong>语言。</strong>界面以及大部分提示和记录显示为中文；卡牌名、数值标签和指令（END、RESET、LEAVE）保持英文。保存和发送的记录是英文原文。',
     adult: '我已年满 18 岁。',
     agree: '我已阅读以上内容并同意参与。',
     continue: '继续存档',
     'export-save': '导出存档',
     foot: '第一次开始时会下载游戏运行环境（约 20 MB）。建议使用台式机或笔记本电脑的浏览器。',
-    finish: '五个宇宙都已走过。记得导出存档，留下这段旅程。',
+    finish: '五个宇宙都已完成。记得导出存档。',
     run: '编号',
     iface: '界面版本',
     local: '仅保存在本浏览器',
@@ -3003,9 +2999,9 @@ body[data-share] .tv-share-off{display:none}
   const PHRASES = {
     'Start playing': '启程', 'New playthrough': '重新开始', 'Continue': '继续', 'Show': '展开', 'Hide': '收起',
     'Motion: on': '动效：开', 'Motion: reduced': '动效：减弱',
-    'Open the door': '推门', 'BETWEEN UNIVERSES': '两界之间', 'Preparing the next world…': '下一个世界，正在铺展……', 'Preparing the next universe…': '下一个世界，正在铺展……',
-    'The journey ends here': '旅程在此落幕', 'Thank you for travelling through the five universes.': '谢谢你，走过这五个宇宙。',
-    'Export your record': '带走这段旅程', 'Back to the start': '回到起点', 'Back to the game': '回到游戏',
+    'Open the door': '开门', 'BETWEEN UNIVERSES': '宇宙之间', 'Preparing the next world…': '正在准备下一个宇宙……', 'Preparing the next universe…': '正在准备下一个宇宙……',
+    'The journey ends here': '旅程结束', 'Thank you for travelling through the five universes.': '感谢你完成五个宇宙。',
+    'Export your record': '导出记录', 'Back to the start': '回到起点', 'Back to the game': '回到游戏',
     'Preparing your game… The first load downloads the browser runtime.': '正在准备游戏……第一次加载需要下载浏览器运行环境。',
     'Progress saved. You may close this tab or continue.': '进度已保存。你可以关闭页面，或继续游玩。',
     'Save downloaded to your device.': '存档已下载到你的设备。',
@@ -3023,7 +3019,7 @@ body[data-share] .tv-share-off{display:none}
   const t = text => (lang === 'zh' && Object.prototype.hasOwnProperty.call(PHRASES, text)) ? PHRASES[text] : text;
   const fmt = {
     // As in the research interface: the current Universe and the Episodes, not the total number of Universes.
-    position: (run, u) => lang === 'zh' ? `${run} · 宇宙 ${u} · 共 4 世` : `${run} · Universe ${u} · Episodes 4`,
+    position: (run, u) => lang === 'zh' ? `${run} · 宇宙 ${u} · 共 4 章` : `${run} · Universe ${u} · Episodes 4`,
     next: u => lang === 'zh' ? `前往第${'一二三四五'[u - 1]}宇宙` : `Continue to Universe ${u}`,
     where: u => lang === 'zh' ? `第${'一二三四五'[u - 1]}宇宙 · 共五` : `UNIVERSE 0${u} / 05`,
   };
@@ -3113,7 +3109,7 @@ body[data-share] .tv-share-off{display:none}
   const ZH = (window.TVi18n && TVi18n.lang === 'zh');
   const ZH_LINES = [
     [/^Universe (\d+), Camp(:?)$/, (m) => `宇宙 ${m[1]} · 营地${m[2] ? '：' : ''}`],
-    [/^Universe (\d+), Episode (\d+)(:?)$/, (m) => `宇宙 ${m[1]} · 第 ${m[2]} 世${m[3] ? '：' : ''}`],
+    [/^Universe (\d+), Episode (\d+)(:?)$/, (m) => `宇宙 ${m[1]} · 第 ${m[2]} 章${m[3] ? '：' : ''}`],
     [/^Universe (\d+), Letter$/, (m) => `宇宙 ${m[1]} · 信`],
     [/^You can practice here for a while\.$/, () => '你可以在这里练习一会儿。'],
     [/^Each step: on the first line, type one operation name, END to end the turn, RESET to start over, or LEAVE to leave\.$/,
@@ -3155,16 +3151,16 @@ body[data-share] .tv-share-off{display:none}
     [/^\(Empty line to finish\.\)$/, () => '（输入空行结束。）'],
     [/^At most (\d+) tokens\. Write notes on this encounter\.$/, (m) => `最多 ${m[1]} 个 token。写下这一场的笔记。`],
     [/^Write notes on this encounter\.$/, () => '写下这一场的笔记。'],
-    [/^Write notes for your next episode\. At most (\d+) tokens \(about (\d+) words\)\.$/, (m) => `为你的下一世写笔记。最多 ${m[1]} 个 token（约 ${m[2]} 个英文词）。`],
+    [/^Write notes for your next episode\. At most (\d+) tokens \(about (\d+) words\)\.$/, (m) => `为下一章写笔记。最多 ${m[1]} 个 token（约 ${m[2]} 个英文词）。`],
     [/^Write a note for the next place\. Only this note carries over\. At most (\d+) tokens \(about (\d+) words\)\.$/,
       (m) => `为下一个地方写一条笔记。只有这条笔记会被带过去。最多 ${m[1]} 个 token（约 ${m[2]} 个英文词）。`],
     [/^Notes you wrote before, oldest first:$/, () => '你之前写的笔记，最早的在前：'],
-    [/^Record of the previous episode:$/, () => '上一世的记录：'],
-    [/^Records of previous episodes:$/, () => '此前各世的记录：'],
+    [/^Record of the previous episode:$/, () => '上一章的记录：'],
+    [/^Records of previous episodes:$/, () => '此前各章的记录：'],
     [/^Record of the camp:$/, () => '营地的记录：'],
     [/^Record:$/, () => '记录：'],
     [/^Notes:$/, () => '笔记：'],
-    [/^This episode:$/, () => '这一世：'],
+    [/^This episode:$/, () => '本章：'],
     [/^This camp:$/, () => '这次营地：'],
     [/^This encounter:$/, () => '这一场：'],
     [/^Draft:$/, () => '草稿：'],
@@ -3605,7 +3601,7 @@ body[data-share] .tv-share-off{display:none}
     }));
     layer.querySelector('.tv-caption').textContent = ZH
       ? (context.part === 'letter' ? '信' : context.part === 'camp' ? '营地'
-        : camp || !context.encounter ? `第 ${context.episode || 1} 世` : `第 ${context.episode} 世 · 第 ${context.encounter} 场`)
+        : camp || !context.encounter ? `第 ${context.episode || 1} 章` : `第 ${context.episode} 章 · 第 ${context.encounter} 场`)
       : context.part === 'letter' ? 'Letter' : context.part === 'camp' ? 'Camp'
       : camp || !context.encounter ? `Episode ${context.episode || 1}` : `Episode ${context.episode} · Encounter ${context.encounter}`;
   }
@@ -3916,19 +3912,20 @@ body[data-share] .tv-share-off{display:none}
   const KEY = 'tv-guide-v1';
   const zh = () => window.TVi18n && TVi18n.lang === 'zh';
   const STEPS = [
-    // An overview first (2026-12-07, user: start the guide with what kind of game this is). Says nothing about rules.
-    {at: null, fig: 'loop',
-     en: ['Welcome', 'TransVerse is a turn-based card game. Nothing here is explained to you: play a card, watch what changes, test your guesses, think, and find the pattern. The next panels show where everything is.'],
-     zh: ['欢迎', 'TransVerse 是一款回合制卡牌游戏。这里的一切，都没有人向你解释：出一张牌，看看什么变了；试探你的猜想，思考，发现规律。接下来几页，告诉你每样东西在哪里。']},
+    // An overview first (2026-12-07, user: start the guide with what kind of game this is). Says nothing about rules and
+    // suggests no way of thinking (2026-12-07, user: no hint of a play-watch-guess loop); the picture is the route only.
+    {at: null, fig: 'route',
+     en: ['Welcome', 'TransVerse is a turn-based card game: five universes, one after another. The next panels show where everything is on this page.'],
+     zh: ['欢迎', 'TransVerse 是一款回合制卡牌游戏，共五个宇宙，依次进行。后面几页介绍页面上各部分的位置。']},
     {at: '#viewport', fig: 'scene',
      en: ['The scene', 'The Universe you are in. The tag in its corner says where you are: the camp, or which Episode and Encounter.'],
-     zh: ['画面', '你所在的宇宙。画面角上的标签告诉你身在何处：营地（Camp），或第几世、第几场（Episode · Encounter）。']},
+     zh: ['画面', '你所在的宇宙。画面角上的标签告诉你身在何处：营地（Camp），或第几章、第几场（Episode · Encounter）。']},
     {at: '#hud', fig: 'hud',
      en: ['You · Turn · Them', 'Your state, the turn number and your opponent’s state, as the game shows them. A value that changes is briefly highlighted.'],
      zh: ['你 · 回合 · 对手', '你的状态、回合数和对手的状态，以游戏显示的为准。数值变化时会短暂高亮。']},
     {at: '#choices', fig: 'cards',
      en: ['Your cards', 'Click a card to play it. Playing a card is the same as typing its name and pressing Enter. What it changed shows at once in the scene, and in the Record.'],
-     zh: ['手牌', '点一张牌就是打出它，和输入它的名字再按 Enter 完全一样。它带来的变化，会立刻显示在画面里，也会写进记录。']},
+     zh: ['手牌', '点一张牌就是打出它，和输入它的名字再按 Enter 完全一样。出牌后的变化会马上显示在画面里，也会写进记录。']},
     {at: '.console', fig: 'keys',
      en: ['Keys and typing', 'END (the dark key) ends your turn. In the camp, RESET starts the practice over and LEAVE leaves the camp. Instead of clicking, you can also type an operation name or a command in the line and press Enter.'],
      zh: ['按键与输入', 'END（深色的那个键）结束本回合。在营地里，RESET 重新开始练习，LEAVE 离开营地。不想点的话，也可以在输入行里输入操作名或指令，再按 Enter。']},
@@ -3948,14 +3945,9 @@ body[data-share] .tv-share-off{display:none}
   const C = 'var(--tv-accent,#3E6B48)';
   const cardIcon = (x, y) => `<rect x="${x - 9}" y="${y - 12}" width="18" height="24" rx="3" class="tvg-ink"/><circle cx="${x}" cy="${y}" r="4" class="tvg-ink"/>`;
   const FIG = {
-    loop: `<svg viewBox="0 0 320 100"><defs><marker id="tvgA" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B9B3A7"/></marker></defs>
-      ${[40, 120, 200, 280].map((x, i) => `<g class="tvg-step tvg-n${i}"><circle cx="${x}" cy="46" r="23" class="tvg-ring"/>${[
-        cardIcon(x, 46),
-        `<path d="M${x - 13} 46Q${x} 33 ${x + 13} 46Q${x} 59 ${x - 13} 46Z" class="tvg-ink"/><circle cx="${x}" cy="46" r="4" class="tvg-dot"/>`,
-        `<text x="${x}" y="54" text-anchor="middle" class="tvg-q">?</text>`,
-        `<rect x="${x - 11}" y="50" width="6" height="6" class="tvg-fill"/><rect x="${x - 3}" y="44" width="6" height="12" class="tvg-fill"/><rect x="${x + 5}" y="38" width="6" height="18" class="tvg-fill"/>`][i]}</g>`).join('')}
-      ${[0, 1, 2].map(i => `<line x1="${68 + i * 80}" y1="46" x2="${92 + i * 80}" y2="46" class="tvg-arrow" marker-end="url(#tvgA)"/>`).join('')}
-      <path d="M280 72C258 98 62 98 40 72" class="tvg-arrow tvg-dash" marker-end="url(#tvgA)"/></svg>`,
+    route: `<svg viewBox="0 0 320 100"><path d="M40 50H280" class="tvg-arrow tvg-dash"/>
+      ${[40, 100, 160, 220, 280].map((x, i) => `<circle cx="${x}" cy="50" r="15" class="tvg-ring"/><text x="${x}" y="55" text-anchor="middle" class="tvg-mono" style="font-size:12px">${['I', 'II', 'III', 'IV', 'V'][i]}</text>`).join('')}
+      <circle cx="40" cy="78" r="5" class="tvg-walkdot"/></svg>`,
     scene: `<svg viewBox="0 0 320 100"><rect x="60" y="8" width="200" height="84" rx="3" class="tvg-paper"/>
       <path d="M60 72Q110 48 160 66T260 58V92H60Z" class="tvg-hill"/><path d="M60 80Q130 62 200 78T260 74V92H60Z" class="tvg-hill2"/>
       <rect x="68" y="15" width="38" height="13" rx="2" class="tvg-tag"/><rect x="74" y="20" width="26" height="3" rx="1.5" fill="#FFF"/></svg>`,
@@ -4135,7 +4127,7 @@ body[data-share] .tv-share-off{display:none}
     const ARENA = {
       '#viewport': [{at: '.tv-caption', fig: 'scene',
         en: ['Where you are', 'The tag at the upper left says where you are: the camp, or which Episode and Encounter. The world fills the screen; your opponent stands ahead of you, to the right.'],
-        zh: ['身在何处', '左上角的标签告诉你身在何处：营地，或第几世、第几场。整个画面就是你所在的世界；对手站在你前方偏右。']}],
+        zh: ['身在何处', '左上角的标签告诉你身在何处：营地，或第几章、第几场。整个画面就是你所在的世界；对手站在你前方偏右。']}],
       '#hud': [
         {at: '.hud-you', fig: 'you',
          en: ['You', 'Your state, as the game shows it, above the traveller. The turn number is at the top of the screen. A value that changes is briefly highlighted.'],
