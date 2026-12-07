@@ -1402,19 +1402,26 @@ body[data-share] .tv-share-off{display:none}
        composed, not repainted. All layers share the stage's viewBox (frameStage). -->
   <svg class="th-layer th-shade-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <defs>
-      <!-- Follow spot: a round pool of light on the backdrop around the traveller and its shadow, and an oval of light on
-           the floor at its feet. The rest of the stage is in shade. The mask cuts the light out of the shade layer. -->
-      <radialGradient id="thSpotEdge"><stop offset="0" stop-color="#000"/><stop offset=".9" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+      <!-- Follow spot (2026-12-07, user: the spot looked unnatural): a soft pool of light on the backdrop around the
+           traveller and its shadow, bright at the centre and falling off gradually to the shade, with no rim; where the
+           wall meets the floor the wall pool fades out and an oval of light lies on the floor at the traveller's feet.
+           The mask cuts the light out of the shade layer (black = lit, white = shade). -->
+      <radialGradient id="thSpotEdge"><stop offset="0" stop-color="#000"/><stop offset=".42" stop-color="#000"/><stop offset=".62" stop-color="#1c1c1c"/>
+        <stop offset=".78" stop-color="#5a5a5a"/><stop offset=".9" stop-color="#a8a8a8"/><stop offset="1" stop-color="#fff"/></radialGradient>
+      <radialGradient id="thPoolEdge"><stop offset="0" stop-color="#000"/><stop offset=".5" stop-color="#000"/><stop offset=".8" stop-color="#6a6a6a"/><stop offset="1" stop-color="#fff"/></radialGradient>
+      <linearGradient id="thFloorFade" gradientUnits="userSpaceOnUse" x1="0" y1="790" x2="0" y2="846"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <radialGradient id="thSpotWarm"><stop offset="0" stop-color="#FFE7BE" stop-opacity=".16"/><stop offset=".7" stop-color="#FFE7BE" stop-opacity=".06"/><stop offset="1" stop-color="#FFE7BE" stop-opacity="0"/></radialGradient>
       <mask id="thSpotMask" maskUnits="userSpaceOnUse" x="-6000" y="-5000" width="14000" height="12000">
         <rect x="-6000" y="-5000" width="14000" height="12000" fill="#fff"/>
-        <circle id="thSpotDisc" cx="745" cy="560" r="318" fill="url(#thSpotEdge)"/>
-        <ellipse id="thSpotPool" cx="600" cy="836" rx="300" ry="42" fill="url(#thSpotEdge)"/>
+        <circle id="thSpotDisc" cx="745" cy="540" r="340" fill="url(#thSpotEdge)"/>
+        <rect x="-6000" y="790" width="14000" height="4000" fill="url(#thFloorFade)"/>
+        <ellipse id="thSpotPool" cx="640" cy="838" rx="360" ry="56" fill="url(#thPoolEdge)"/>
       </mask>
     </defs>
     <!-- Shade over everything outside the follow spot (the traveller and its shadow are drawn after it). -->
-    <rect class="th-shade" x="-6000" y="-5000" width="14000" height="12000" fill="#0E0D0C" opacity=".94" mask="url(#thSpotMask)" pointer-events="none"/>
-    <!-- A thin warm rim where the spot meets the shade, as a real follow spot has. -->
-    <circle id="thSpotRim" class="th-spot-rim" cx="745" cy="560" r="314" fill="none" stroke="#FFF3D9" stroke-opacity=".18" stroke-width="6"/>
+    <rect class="th-shade" x="-6000" y="-5000" width="14000" height="12000" fill="#0E0D0C" opacity=".92" mask="url(#thSpotMask)" pointer-events="none"/>
+    <!-- A faint warm cast inside the light, as a tungsten spot gives. -->
+    <circle class="th-spot-warm" cx="745" cy="540" r="300" fill="url(#thSpotWarm)" pointer-events="none"/>
   </svg>
   <svg class="th-layer th-lights" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <!-- Lights that show through the shade: each crossed door glows a little in its world's colour, and the next door's
