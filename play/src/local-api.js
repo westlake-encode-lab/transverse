@@ -2,6 +2,9 @@
 (() => {
   'use strict';
   const VERSION = 'public-browser-demo-v1';
+  // The page loads this file as src/local-api.js?v=<build hash>; the engine worker and its loader get the same stamp,
+  // so a new release never runs with a cached old worker (2026-12-01; the hash covers all three files).
+  const BUILD_V = (document.currentScript && new URL(document.currentScript.src).search) || '';
   const INTERFACE = 'transverse-white-v15';
   const CONSENT = 'transverse-consent-1';
   const DB = 'transverse-v1';
@@ -49,7 +52,7 @@
   }
   function compute(payload) {
     if (!worker) {
-      worker = new Worker(new URL('src/engine-worker.mjs', document.baseURI), {type:'module'});
+      worker = new Worker(new URL('src/engine-worker.mjs' + BUILD_V, document.baseURI), {type:'module'});
       worker.onmessage = ({data}) => {
         if (data.progress) { notice(data.progress); return; }
         const waiter = waiters.get(data.id); if (!waiter) return;
@@ -229,6 +232,7 @@
   const TALL_BOX = [410, 20, 1160, 980];
   let tallStage = false, marksShown = 0, walkStart = -900;
   const WALK_END = 540;                              // where the traveller stops, just before the door
+  let frameK = 1;                                     // stage units -> screen pixels (frameStage), for the walk's transforms
   function frameStage() {
     const svg = document.querySelector('.th-stage');
     const W = innerWidth, H = innerHeight, tall = W < H;
@@ -237,11 +241,23 @@
     const ox = (W - w * k) / 2 - x * k, oy = (H - h * k) / 2 - y * k;
     // The walk starts near the left of what is on screen (the traveller's own x is 442 in stage units).
     walkStart = Math.min(0, (-ox / k) + (W / k) * 0.1 - 442);
+    frameK = k;
     if (svg) {
-      svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
-      svg.setAttribute('preserveAspectRatio', tall ? 'xMidYMid meet' : 'xMidYMid slice');
+      for (const layer of document.querySelectorAll('#threshold .th-layer:not(.th-shade-layer)')) {   // one shared frame
+        layer.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+        layer.setAttribute('preserveAspectRatio', tall ? 'xMidYMid meet' : 'xMidYMid slice');
+      }
+      // The shade layer slides with the traveller, so it is wider than the screen by the whole walk on each side; its
+      // viewBox keeps the same stage-unit -> pixel mapping as the other layers (scale k, offset ox, oy).
+      const shade = document.querySelector('#threshold .th-shade-layer');
+      if (shade) {
+        const L = Math.ceil((Math.max(WALK_END, -walkStart) + 120) * k);
+        shade.style.left = -L + 'px'; shade.style.width = (W + 2 * L) + 'px';
+        shade.setAttribute('viewBox', `${((-L - ox) / k).toFixed(3)} ${(-oy / k).toFixed(3)} ${((W + 2 * L) / k).toFixed(3)} ${(H / k).toFixed(3)}`);
+        shade.setAttribute('preserveAspectRatio', 'none');
+      }
       // The closing panel covers exactly what is on screen, so it falls by its own height at any shape.
-      const front = svg.querySelector('.th-front rect');
+      const front = document.querySelector('#threshold .th-front rect');
       if (front) for (const [a, v] of Object.entries({x: -ox / k - 20, y: -oy / k - 20, width: W / k + 40, height: H / k + 40})) front.setAttribute(a, v);
     }
     if (tall !== tallStage) { tallStage = tall; if (marksShown) journeyMarks(marksShown, false); }
@@ -332,16 +348,20 @@
   // The walk to the door is the loading indicator (2026-11-30, user): while the next Universe is being prepared the
   // traveller walks toward the door, slowing as it waits; once the world is ready it takes the last steps and stops
   // before the door, and only then can the door be opened. If the world is ready already, it simply walks there.
+  // The walk moves whole layers (2026-12-01): the traveller and its shadow by (x, y), the shade with the follow spot's
+  // hole and rim by x, each with a transform in screen pixels, so no frame repaints the stage. The shadow's fading is the
+  // opacity of its own layer.
+  const walkLayers = {};
   function setWalk(x, y = 0) {
     const st = document.getElementById('threshold'); if (!st) return;
-    st.style.setProperty('--walk-x', x.toFixed(1) + 'px'); st.style.setProperty('--walk-y', y.toFixed(1) + 'px');
+    for (const name of ['walker', 'shadow', 'shade']) walkLayers[name] = walkLayers[name] || st.querySelector(`.th-${name}-layer`);
+    const sx = (x * frameK).toFixed(2) + 'px', sy = (y * frameK).toFixed(2) + 'px';
+    if (walkLayers.walker) walkLayers.walker.style.transform = `translate3d(${sx},${sy},0)`;
+    if (walkLayers.shadow) walkLayers.shadow.style.transform = `translate3d(${sx},${sy},0)`;
+    if (walkLayers.shade) walkLayers.shade.style.transform = `translate3d(${sx},0,0)`;
     // The shadow thins as the traveller nears the door (it would otherwise lie across the door and its light).
     const p = Math.max(0, Math.min(1, (x - walkStart) / ((WALK_END - walkStart) || 1)));
-    st.style.setProperty('--walk-p', p.toFixed(3));
-    // The follow spot moves with the traveller (its disc on the backdrop holds the shadow).
-    for (const [id, base] of [['thSpotDisc', 745], ['thSpotRim', 745], ['thSpotPool', 600]]) {
-      const el = document.getElementById(id); if (el) el.setAttribute('cx', (base + x).toFixed(1));
-    }
+    if (walkLayers.shadow) walkLayers.shadow.style.opacity = (1 - p * .3).toFixed(3);
   }
   function walkToDoor(until) {
     const start = walkStart, end = WALK_END;

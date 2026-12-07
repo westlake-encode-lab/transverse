@@ -776,10 +776,10 @@ body[data-universe] .tv-mote.spark { width:4px; height:4px; background:#FFC36A; 
   body.tv-arena .tv-caption { top:84px; left:22px; }
   body.tv-arena .tv-trail { left:22px; bottom:auto; top:118px; width:220px; }
   /* The opponent: upper right of the open part of the window. */
-  body.tv-arena .idol, body.tv-arena .tv-scene .idol:not(.training-post) { left:70%; bottom:28%; height:48%; width:clamp(200px,24vw,480px); transition:left .4s var(--tv-ease); }
+  body.tv-arena .idol, body.tv-arena .tv-scene .idol:not(.training-post) { left:var(--tv-opp-left,70%); bottom:var(--tv-opp-bottom,28%); height:var(--tv-opp-h,48%); width:clamp(200px,24vw,480px); transition:left .4s var(--tv-ease); }
   body.tv-arena .idol.training-post { left:70%; bottom:32%; height:40%; width:clamp(90px,8vw,150px); }
   /* The traveller: bottom left, nearest the camera, seen from a little behind. */
-  body.tv-arena .tv-hero { position:absolute; left:6%; bottom:-1%; height:46%; aspect-ratio:197/290; z-index:2; pointer-events:none; }
+  body.tv-arena .tv-hero { position:absolute; left:6%; bottom:-1%; height:46%; aspect-ratio:532/860; z-index:2; pointer-events:none; }
   body.tv-arena .tv-hero-act { position:absolute; inset:0; transform-origin:50% 100%; }
   body.tv-arena .tv-hero img { width:100%; height:100%; object-fit:contain; object-position:center bottom; filter:drop-shadow(0 18px 24px rgba(0,0,0,.45)); }
   /* Values: YOU over the traveller, THEM by the opponent, TURN at the top. */
@@ -907,6 +907,49 @@ body.tv-arena .idol.training-post { bottom:28%!important; height:46%!important; 
 /* The Record drawer button belongs to the Immersive view only; outside it (Classic, phones) the Record is on the page.
    (The rule inside the Immersive media query did not reach phones, where the button pushed QUIT off the header.) */
 body:not(.tv-arena) .tv-record-btn { display:none!important; }
+/* The camp's practice post as a drawn image (2026-12-01): fits the post's box, standing on its base. */
+body[data-universe] .idol.training-post img.tv-post { display:block; width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+
+/* The clay camp has no post painted in; the post image stands on the open patch, right of centre (2026-12-01). */
+body[data-universe] .idol.training-post:has(img.tv-post) { left:72%!important; bottom:22%!important; height:46%!important; }
+/* Paper-standee sway needs depth: the actor's boxes turn in 3D around their vertical axis (actor.js). */
+body[data-universe] .tv-actor { perspective:1100px; }
+
+/* What a move did, shown where the move was made (effect.js, 2026-12-07). Neutral: the same look for every change. */
+body[data-universe] .tv-effect { position:absolute; z-index:6; left:50%; bottom:12px; transform:translateX(-50%); max-width:calc(100% - 24px);
+  display:flex; flex-direction:column; gap:4px; padding:8px 14px; background:rgba(255,254,251,.95); color:#1D1B18;
+  border:1px solid rgba(0,0,0,.12); border-radius:3px; box-shadow:0 10px 24px -14px rgba(0,0,0,.55); pointer-events:none; }
+body[data-universe] .tv-effect[hidden] { display:flex!important; visibility:hidden; }
+body[data-universe] .tv-effect-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; font:500 16px/1.35 'TV Mono',ui-monospace,monospace; }
+body[data-universe] .tv-effect-row + .tv-effect-row { border-top:1px dashed rgba(0,0,0,.14); padding-top:4px; }
+body[data-universe] .tv-effect-who { display:inline-flex; align-items:center; gap:6px; font-weight:700; }
+body[data-universe] .tv-effect-sign { display:inline-flex; width:24px; height:24px; color:var(--tv-accent,#3E6B48); }
+body[data-universe] .tv-effect-sign svg { width:100%; height:100%; }
+body[data-universe] .tv-effect-end .tv-effect-name { background:#111; color:#FFF; padding:1px 7px; border-radius:2px; font-size:12px; letter-spacing:.18em; }
+body[data-universe] .tv-effect-arrow { color:#8A857C; }
+body[data-universe] .tv-effect-side { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; }
+body[data-universe] .tv-effect-tag { font:700 10px/1 var(--tv-ui,'Space Grotesk',sans-serif); letter-spacing:.18em; color:#716E68; }
+body[data-universe] .tv-effect-chg { padding:1px 7px; background:rgba(0,0,0,.055); border-radius:2px; white-space:nowrap; }
+body[data-universe] .tv-effect-chg b { font-weight:700; margin-right:3px; }
+body[data-universe] .tv-effect-plain { color:#716E68; }
+body[data-universe] .hud .slot[data-delta]::after { content:attr(data-delta); display:inline-block; margin-left:6px; padding:0 4px; font-size:.76em; line-height:1.4;
+  border:1px solid currentColor; border-radius:2px; opacity:.62; vertical-align:1px; }
+.tv-effect-ghost { position:fixed!important; z-index:80; margin:0!important; pointer-events:none; transform-origin:50% 50%; }
+body.tv-arena .tv-effect { left:clamp(260px,24%,380px); bottom:228px; transform:none; max-width:calc(100% - var(--pw,0px) - 420px); }
+body.tv-arena .hud .slot[data-delta]::after { color:rgba(255,255,255,.85); }
+@media (max-width:700px) { body[data-universe] .tv-effect { bottom:6px; padding:6px 10px; } body[data-universe] .tv-effect-row { font-size:13px; } }
+
+
+/* The key row when its column is narrow (2026-12-07, user: END was covered by the working note at ~1200 px): the keys and
+ * the typing line get narrower so RESET, LEAVE, the typing line and END still share one line, END at its far end. */
+@media (min-width:701px) {
+  body[data-universe]:not(.tv-arena) .console { container-type:inline-size; flex-wrap:wrap; }
+  @container (max-width:560px) {
+    body[data-universe]:not(.tv-arena) .console > .tv-button:not(.tv-end), body[data-universe]:not(.tv-arena) #commands > .tv-button:not(.tv-end) { min-width:0; padding-left:14px!important; padding-right:14px!important; }
+    body[data-universe]:not(.tv-arena) #commands > .tv-end { min-width:112px; padding-left:16px!important; padding-right:16px!important; }
+    body[data-universe]:not(.tv-arena) .console > .raw-form { min-width:90px; flex:1 1 90px; }
+  }
+}
 
 :root{--tv-ease:cubic-bezier(.45,0,.25,1)}
 @font-face{font-family:Anton;src:url(../assets/fonts/Anton-Regular.ttf) format('truetype');font-weight:400;font-style:normal;font-display:swap}
@@ -1131,9 +1174,10 @@ html.tv-reduced *,html.tv-reduced *::before,html.tv-reduced *::after{animation:n
 .threshold .th-mark{color:#F2EFE8;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .threshold .th-sub,.threshold .th-where,.threshold .th-wait{color:#E4DFD6;text-shadow:0 1px 8px rgba(0,0,0,.35)}
 /* The walk to the door (local-api.js walkToDoor): an extra translation on top of each state's transform. */
-.threshold .th-walker,.threshold .th-floorshadow{translate:var(--walk-x,0px) var(--walk-y,0px)}
-.threshold .th-shadow{translate:var(--walk-x,0px) var(--walk-y,0px)}
-.threshold .th-shadow image{opacity:calc(1 - var(--walk-p,0) * .3)}   /* the shadow stays in the follow spot */
+/* Since 2026-12-01 local-api.js setWalk moves whole layers with a transform (see threshold.html); the layers below. */
+.threshold .th-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.threshold .th-walker-layer,.threshold .th-shadow-layer,.threshold .th-shade-layer{will-change:transform}
+.threshold .th-shade-layer{right:auto}   /* left and width are set by frameStage */
 /* From the stop before the door (380) into the doorway: the remaining steps. */
 .threshold.is-open .th-walker,.threshold.th-pre.th-walkin.is-open .th-walker,.threshold.is-open .th-floorshadow,.threshold.th-pre.th-walkin.is-open .th-floorshadow{transform:translateX(230px)}
 .threshold.is-open .th-shadow,.threshold.th-pre.th-walkin.is-open .th-shadow{transform:translateX(230px)}
@@ -1153,6 +1197,78 @@ body[data-share] .tv-share-off{display:none}
 .tv-ask-card h2{font:700 26px/1.15 "Anton","Space Grotesk","Helvetica Neue",Arial,sans-serif;margin:6px 0 12px;letter-spacing:.01em}
 .tv-ask-card p{margin:0 0 6px;line-height:1.55}
 .tv-ask-card .demo-buttons{margin:20px 0 6px}
+/* The view choice on the start page (2026-12-01, user: Classic is the main view; choose before entering). Wide screens only:
+   phones always play Classic. */
+.demo-view{border:0;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.demo-view legend{padding:0;margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#6B6B6B}
+.demo-view label{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+.demo-view input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex:none;accent-color:#111}
+.demo-view p{margin:2px 0 0 30px;color:#6B6B6B;font-size:13px}
+@media (max-width:899px),(max-height:559px){.demo-view{display:none}}
+/* Guide pictures (guide.js FIG, 2026-12-07): small loops that show what each panel does, without words. */
+.tv-guide-fig{margin:2px 0 12px;padding:6px 0;background:#F6F3EC;border-radius:3px}
+.tv-guide-fig[hidden]{display:none}
+.tv-guide-fig svg{display:block;width:100%;height:auto;max-height:110px;overflow:visible}
+.tv-guide-fig *{transform-box:fill-box;transform-origin:50% 50%}
+.tvg-ink{fill:none;stroke:#161616;stroke-width:2;stroke-linejoin:round}
+.tvg-dot{fill:#161616}
+.tvg-fill{fill:#161616}
+.tvg-q{font:700 24px/1 "Space Grotesk",sans-serif;fill:#161616}
+.tvg-ring{fill:#FFF;stroke:#CFCAC0;stroke-width:1.5}
+.tvg-arrow{fill:none;stroke:#B9B3A7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tvg-dash{stroke-dasharray:3 6}
+.tvg-paper{fill:#FFF;stroke:#D9D4CA;stroke-width:1.2}
+.tvg-focus{stroke:var(--tv-accent,#3E6B48);stroke-width:2.4}
+.tvg-hill{fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 30%,#FFF)}
+.tvg-hill2{fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 55%,#FFF)}
+.tvg-tag{fill:#161616;animation:tvg-tag 1.8s ease-in-out infinite}
+.tvg-mono{font:600 13px/1 "TV Mono",ui-monospace,monospace;fill:#161616}
+.tvg-big{font:500 22px/1 "TV Mono",ui-monospace,monospace;fill:#161616}
+.tvg-dim{fill:#8A857C}
+.tvg-key{font:700 12px/1 "Space Grotesk",sans-serif;letter-spacing:.2em;fill:#FFF}
+.tvg-chip{fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 12%,#FFF)}
+.tvg-cardface{fill:#FFFEFB;stroke:#D9D4CA;stroke-width:1.2}
+.tvg-note{fill:#FFFDF6;stroke:#D9D4CA;stroke-width:1.2}
+.tvg-line{stroke:#8A857C;stroke-width:3;stroke-linecap:round;stroke-dasharray:90;stroke-dashoffset:90;animation:tvg-write 4.2s ease-in-out infinite}
+.tvg-l1{animation-delay:.25s}.tvg-l2{animation-delay:.5s}.tvg-l3{animation-delay:.75s}
+.tvg-sheet{animation:tvg-replace 4.2s ease-in-out infinite}
+.tvg-rline{fill:#CFCAC0}
+.tvg-new{animation:tvg-new 2.6s ease-in-out infinite}
+.tvg-scroll{animation:tvg-scroll 2.6s ease-in-out infinite;transform-box:view-box}
+.tvg-glow{fill:#F3C772;animation:tvg-glow 2.6s ease-in-out infinite}
+.tvg-leaf{fill:#3A3833;transform-origin:0 50%;animation:tvg-door 2.6s ease-in-out infinite}
+.tvg-frame{fill:none;stroke:#161616;stroke-width:2}
+/* the loop: play, watch, guess, find the pattern, lit one after another */
+.tvg-step .tvg-ring{animation:tvg-ring 4s ease-in-out infinite}
+.tvg-step{animation:tvg-pop 4s ease-in-out infinite}
+.tvg-n1,.tvg-n1 .tvg-ring{animation-delay:1s}.tvg-n2,.tvg-n2 .tvg-ring{animation-delay:2s}.tvg-n3,.tvg-n3 .tvg-ring{animation-delay:3s}
+@keyframes tvg-ring{0%,22%{stroke:var(--tv-accent,#3E6B48);stroke-width:2.6;fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 12%,#FFF)}30%,100%{stroke:#CFCAC0;stroke-width:1.5;fill:#FFF}}
+@keyframes tvg-pop{0%,22%{transform:scale(1.08)}30%,100%{transform:scale(1)}}
+@keyframes tvg-tag{0%,100%{opacity:1}50%{opacity:.45}}
+/* a value changes: the old digit gives way to the new one, its place flashes */
+.tvg-was{animation:tvg-out 3s ease-in-out infinite}.tvg-now{opacity:0;animation:tvg-in 3s ease-in-out infinite}
+.tvg-flash{fill:transparent;animation:tvg-flash 3s ease-in-out infinite}
+@keyframes tvg-out{0%,38%{opacity:1}46%,92%{opacity:0}100%{opacity:1}}
+@keyframes tvg-in{0%,38%{opacity:0}46%,92%{opacity:1}100%{opacity:0}}
+@keyframes tvg-flash{0%,38%{fill:transparent}46%{fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 22%,transparent)}80%,100%{fill:transparent}}
+/* a card leaves the hand and its effect line appears */
+.tvg-play{animation:tvg-play 3.4s ease-in-out infinite}
+.tvg-strip{opacity:0;animation:tvg-strip 3.4s ease-in-out infinite}
+@keyframes tvg-play{0%,12%{transform:none;opacity:1}38%{transform:translateY(-46px) scale(.5);opacity:0}86%{transform:translateY(0) scale(.9);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tvg-strip{0%,34%{opacity:0;transform:translateY(4px)}44%,82%{opacity:1;transform:none}92%,100%{opacity:0}}
+/* END is pressed and the turn moves on */
+.tvg-press{animation:tvg-press 3s ease-in-out infinite}
+@keyframes tvg-press{0%,26%{transform:none}32%{transform:scale(.93)}40%,100%{transform:none}}
+/* the working note: written, then replaced by the next one */
+@keyframes tvg-write{0%{stroke-dashoffset:90}30%,70%{stroke-dashoffset:0}71%,100%{stroke-dashoffset:90}}
+@keyframes tvg-replace{0%,62%{transform:none;opacity:1}70%{transform:translateX(-40px);opacity:0}71%{transform:translateX(40px);opacity:0}80%,100%{transform:none;opacity:1}}
+/* the Record: a new line arrives at the bottom, the rest move up */
+@keyframes tvg-new{0%,30%{opacity:0;fill:var(--tv-accent,#3E6B48)}45%{opacity:1;fill:var(--tv-accent,#3E6B48)}85%,100%{opacity:1;fill:#CFCAC0}}
+@keyframes tvg-scroll{0%,30%{transform:translateY(0)}50%,100%{transform:translateY(-16px)}}
+/* ready: the door opens onto light */
+@keyframes tvg-door{0%,20%{transform:scaleX(1)}55%,85%{transform:scaleX(.18)}100%{transform:scaleX(1)}}
+@keyframes tvg-glow{0%,20%{opacity:.4}55%,85%{opacity:1}100%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.tv-guide-fig *{animation:none!important}.tvg-now,.tvg-strip{opacity:1}.tvg-was{opacity:0}.tvg-line{stroke-dashoffset:0}}
 </style></head>
 <body data-setup-open="true" data-phase="idle">
 <section id="demoWelcome" class="demo-welcome" aria-labelledby="demoTitle">
@@ -1166,7 +1282,6 @@ body[data-share] .tv-share-off{display:none}
     </div>
     <p class="demo-eyebrow" data-i18n="before">Before you start</p>
     <h1 id="demoTitle" data-i18n="taking">Taking part</h1>
-    <p data-i18n="intro">TransVerse is a research benchmark from Encode Lab, Westlake University. This page lets you play it in your browser.</p>
     <ul class="demo-facts">
       <li data-i18n="kept" class="tv-share-off"><strong>What is kept.</strong> The moves you make, the notes you write, and when you started and saved. This play version keeps them only in this browser. Nothing is sent to us; you can export a copy and decide whether to share it.</li>
       <li data-i18n="kept-shared" class="tv-share-only"><strong>What is kept.</strong> The moves you make, the notes you write, and when you started and saved, under a random ID. They are saved in this browser. When you quit or finish, we ask whether you want to send a copy to Encode Lab for research. Nothing is sent unless you say yes.</li>
@@ -1178,6 +1293,12 @@ body[data-share] .tv-share-off{display:none}
       <label><input type="checkbox" id="demoAdult" required> <span data-i18n="adult">I am 18 or older.</span></label>
       <label><input type="checkbox" id="demoAgree" required> <span data-i18n="agree">I have read the above and agree to take part.</span></label>
     </form>
+    <fieldset id="demoView" class="demo-view">
+      <legend data-i18n="view-legend">View</legend>
+      <label><input type="radio" name="tvView" value="classic"> <span data-i18n="view-classic"><b>Classic</b> · the scene, with the Record beside it</span></label>
+      <label><input type="radio" name="tvView" value="immersive"> <span data-i18n="view-immersive"><b>Immersive</b> · the scene fills the window</span></label>
+      <p data-i18n="view-note">You can switch later under Show.</p>
+    </fieldset>
     <div class="demo-buttons"><button id="demoNew" type="button" disabled>Start playing</button><button id="demoContinue" type="button" hidden data-i18n="continue">Continue saved game</button><button id="demoBackup" type="button" data-i18n="export-save">Export saved game</button></div>
     <p id="demoMessage" role="status" aria-live="polite"></p>
     <p class="demo-foot" data-i18n="foot">The first start downloads the game runtime (about 20 MB). A desktop or laptop browser is recommended.</p>
@@ -1199,7 +1320,7 @@ body[data-share] .tv-share-off{display:none}
   <!-- A minimal stage poster (2026-11-24): a flat wall, one thin floor line, and only four subjects —
        the traveller, the letter, the door, the shadow. Light comes from the audience, low and to the left,
        so the traveller's shadow falls large on the wall behind them, up and to the right. -->
-  <svg class="th-stage" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <svg class="th-stage th-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="thPool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFFBF2" stop-opacity=".85"/><stop offset="1" stop-color="#FFFBF2" stop-opacity="0"/></radialGradient>
       <radialGradient id="thLetter" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE7A8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE7A8" stop-opacity="0"/></radialGradient>
@@ -1213,14 +1334,6 @@ body[data-share] .tv-share-off{display:none}
       <clipPath id="thDoorway"><rect x="1094" y="392" width="130" height="438"/></clipPath>
       <!-- Stage light: the middle of the stage is lit, the wall and floor fall off into shade around it. -->
       <radialGradient id="thSpot" cx="842" cy="640" r="1350" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2A2622" stop-opacity="0"/><stop offset=".42" stop-color="#2A2622" stop-opacity="0"/><stop offset="1" stop-color="#2A2622" stop-opacity=".62"/></radialGradient>
-      <!-- Follow spot: a round pool of light on the backdrop around the traveller and its shadow, and an oval of light on
-           the floor at its feet. The rest of the stage is in shade. The mask cuts the light out of the shade layer. -->
-      <radialGradient id="thSpotEdge"><stop offset="0" stop-color="#000"/><stop offset=".9" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
-      <mask id="thSpotMask" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5440" height="4830">
-        <rect x="-2000" y="-2000" width="5440" height="4830" fill="#fff"/>
-        <circle id="thSpotDisc" cx="745" cy="560" r="318" fill="url(#thSpotEdge)"/>
-        <ellipse id="thSpotPool" cx="600" cy="836" rx="300" ry="42" fill="url(#thSpotEdge)"/>
-      </mask>
       <radialGradient id="thWash" cx="1320" cy="610" r="980" gradientUnits="userSpaceOnUse"><stop offset="0" class="th-wash-a"/><stop offset=".55" class="th-wash-m"/><stop offset="1" class="th-wash-b"/></radialGradient>
     </defs>
 
@@ -1257,9 +1370,28 @@ body[data-share] .tv-share-off{display:none}
     <!-- Finale: the five doors of the journey side by side, behind the shadow and the traveller. Filled when all five Universes are crossed. -->
     <g id="thFinale" class="th-finale"></g>
 
-    <!-- The shadow on the wall: larger than the traveller, behind them, up and to the right. -->
+  </svg>
+  <!-- 2026-12-01 (low frame rate before the door): the stage is split into layers. The static ones (the stage with its
+       doors, the lights above the shade) are painted once; the moving ones (the shade with the follow spot's hole and rim,
+       the shadow, the traveller) are moved whole by local-api.js setWalk with a transform, so a frame of the walk is
+       composed, not repainted. All layers share the stage's viewBox (frameStage). -->
+  <svg class="th-layer th-shade-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Follow spot: a round pool of light on the backdrop around the traveller and its shadow, and an oval of light on
+           the floor at its feet. The rest of the stage is in shade. The mask cuts the light out of the shade layer. -->
+      <radialGradient id="thSpotEdge"><stop offset="0" stop-color="#000"/><stop offset=".9" stop-color="#000"/><stop offset="1" stop-color="#fff"/></radialGradient>
+      <mask id="thSpotMask" maskUnits="userSpaceOnUse" x="-6000" y="-5000" width="14000" height="12000">
+        <rect x="-6000" y="-5000" width="14000" height="12000" fill="#fff"/>
+        <circle id="thSpotDisc" cx="745" cy="560" r="318" fill="url(#thSpotEdge)"/>
+        <ellipse id="thSpotPool" cx="600" cy="836" rx="300" ry="42" fill="url(#thSpotEdge)"/>
+      </mask>
+    </defs>
     <!-- Shade over everything outside the follow spot (the traveller and its shadow are drawn after it). -->
-    <rect class="th-shade" x="-2000" y="-2000" width="5440" height="4830" fill="#0E0D0C" opacity=".94" mask="url(#thSpotMask)" pointer-events="none"/>
+    <rect class="th-shade" x="-6000" y="-5000" width="14000" height="12000" fill="#0E0D0C" opacity=".94" mask="url(#thSpotMask)" pointer-events="none"/>
+    <!-- A thin warm rim where the spot meets the shade, as a real follow spot has. -->
+    <circle id="thSpotRim" class="th-spot-rim" cx="745" cy="560" r="314" fill="none" stroke="#FFF3D9" stroke-opacity=".18" stroke-width="6"/>
+  </svg>
+  <svg class="th-layer th-lights" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <!-- Lights that show through the shade: each crossed door glows a little in its world's colour, and the next door's
          gap shows the next world's light. -->
     <g id="thPastGlow" class="th-past-glow"></g>
@@ -1269,18 +1401,22 @@ body[data-share] .tv-share-off{display:none}
     </g>
     <!-- When the door opens, the next Universe's light washes over the stage, shade included. -->
     <rect class="th-wash" x="-2000" y="-2000" width="5440" height="4830" fill="url(#thWash)"/>
-    <!-- A thin warm rim where the spot meets the shade, as a real follow spot has. -->
-    <circle id="thSpotRim" class="th-spot-rim" cx="745" cy="560" r="314" fill="none" stroke="#FFF3D9" stroke-opacity=".18" stroke-width="6"/>
-    <g class="th-shadow" opacity=".7" filter="url(#thShadowF)"><image href="art/traveller.webp" x="566" y="286" width="370" height="544"/></g>
+  </svg>
+  <svg class="th-layer th-shadow-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <g class="th-shadow" opacity=".7" filter="url(#thShadowF)"><image href="art/traveller.webp" x="553.5" y="286" width="395" height="544"/></g>
 
+  </svg>
+  <svg class="th-layer th-walker-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <!-- The traveller, lit from the front, holding the letter. -->
     <g class="th-walker"><g class="th-bobber"><g class="th-tilt">
-      <image href="art/traveller.webp" x="442.5" y="542" width="197" height="290"/>
+      <image href="art/traveller.webp" x="435.5" y="542" width="210.5" height="290"/>
       <circle cx="601" cy="667" r="30" fill="url(#thLetter)" opacity=".55"/>
       <circle class="th-glowpulse" cx="601" cy="667" r="44" fill="url(#thLetter)"/>
       <circle id="thSeal" class="th-seal" cx="605" cy="675" r="5.6"/>
     </g></g></g>
 
+  </svg>
+  <svg class="th-layer th-front-layer" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <!-- Closing panel (finale only): falls over the stage at the end of the journey. -->
     <g class="th-front"><rect x="0" y="-20" width="1440" height="940" fill="#24221F"/></g>
   </svg>
@@ -2810,7 +2946,6 @@ body[data-share] .tv-share-off{display:none}
     how: '旅途须知',
     before: '启程之前',
     taking: '写在出发前',
-    intro: 'TransVerse 是西湖大学 Encode Lab 的一项研究基准。在这里，你可以用浏览器亲自走一趟。出发之前，请读一读下面几件事。',
     kept: '<strong>保存哪些内容。</strong>你的操作、你写的笔记，以及开始和保存的时间。这个游玩版本只把它们保存在你的浏览器里，不会发送给我们；你可以导出一份，自行决定是否分享。',
     anon: '<strong>匿名。</strong>每次游玩会得到一个随机编号。我们不收集姓名、账号或联系方式。请不要在笔记里写姓名或其他能识别身份的信息。',
     vol: '<strong>自愿。</strong>你可以随时停止。重新开始会覆盖这里保存的游玩。',
@@ -2824,6 +2959,10 @@ body[data-share] .tv-share-off{display:none}
     run: '编号',
     iface: '界面版本',
     local: '仅保存在本浏览器',
+    'view-legend': '画面',
+    'view-classic': '<b>经典版</b> · 场景旁边是记录',
+    'view-immersive': '<b>沉浸版</b> · 场景铺满整个窗口',
+    'view-note': '之后也可以在“展开”里切换。',
     'kept-shared': '<strong>保存哪些内容。</strong>你的操作、你写的笔记，以及开始和保存的时间，以随机编号保存在这个浏览器里。当你退出或走完旅程时，我们会问你是否愿意把一份副本发送给 Encode Lab 用于研究。你不同意，就不会发送任何内容。',
     'ask-eyebrow': '你的游玩记录',
     'ask-title': '发送你的游玩记录吗？',
@@ -3107,7 +3246,13 @@ body[data-share] .tv-share-off{display:none}
   function world() { return worlds.find(w => w.universe === context.universe) || worlds[0]; }
   // One scene per place (2026-11-30, user: 5 Universes x 4 Episodes x 8 Encounters, each a different place along a route).
   // A place whose painting exists (listed at build time) gets it; otherwise, and in the camp, the Universe's painting.
-  const SCENES = new Set(["art/scenes/u1-camp.webp","art/scenes/u1-ep1-en1.webp","art/scenes/u1-ep1-en2.webp","art/scenes/u1-ep1-en3.webp","art/scenes/u1-ep1-en4.webp","art/scenes/u1-ep1-en5.webp","art/scenes/u1-ep1-en6.webp","art/scenes/u1-ep1-en7.webp","art/scenes/u1-ep1-en8.webp"]);
+  const SCENES = new Set(["art/scenes/u1-camp-post.webp","art/scenes/u1-camp.webp","art/scenes/u1-ep1-en1.webp","art/scenes/u1-ep1-en2.webp","art/scenes/u1-ep1-en3.webp","art/scenes/u1-ep1-en4.webp","art/scenes/u1-ep1-en5.webp","art/scenes/u1-ep1-en6.webp","art/scenes/u1-ep1-en7.webp","art/scenes/u1-ep1-en8.webp"]);
+  // Where the opponent stands in a scene whose standing spot is not the usual one (Immersive view; percent of the
+  // window). Default: left 70%, feet at 72% height (bottom 28%), height 48%. 2026-12-02.
+  const STAND = {
+    'art/scenes/u1-ep1-en6.webp': {left: 62, bottom: 50, h: 38},     // on the log bridge, further away
+  };
+  const postImages = new Map();
   const preloaded = new Set();
   function sceneUrl() {
     const {universe: u, episode: e, encounter: k, part} = context;
@@ -3166,6 +3311,10 @@ body[data-share] .tv-share-off{display:none}
     const viewport = document.getElementById('viewport');
     if (viewport) {
       const value = 'url("' + sceneUrl() + '")';
+      const stand = STAND[sceneUrl()], bs = document.body.style;
+      for (const [k, v] of [['--tv-opp-left', stand && stand.left], ['--tv-opp-bottom', stand && stand.bottom], ['--tv-opp-h', stand && stand.h]]) {
+        if (v == null) bs.removeProperty(k); else if (bs.getPropertyValue(k) !== v + '%') bs.setProperty(k, v + '%');
+      }
       if (viewport.style.backgroundImage !== value) {
         const before = viewport.style.backgroundImage;
         viewport.style.backgroundImage = value; viewport.style.setProperty('--tv-scene-art', value);
@@ -3179,6 +3328,14 @@ body[data-share] .tv-share-off{display:none}
       // every update, and a fresh <img> would blank for a frame.
       const image = opponentImage();
       if (host.firstChild !== image || host.childNodes.length !== 1) host.replaceChildren(image);
+    } else if (host && !host.hidden && host.classList.contains('training-post')) {
+      // The camp's practice post, drawn for this Universe when there is one (2026-12-01, clay set); else the GUI's own post.
+      const f = `art/scenes/u${context.universe}-camp-post.webp`;
+      if (SCENES.has(f)) {
+        let im = postImages.get(f);
+        if (!im) { im = new Image(); im.decoding = 'async'; im.src = f; im.alt = ''; im.className = 'tv-post'; postImages.set(f, im); }
+        if (host.firstChild !== im || host.childNodes.length !== 1) host.replaceChildren(im);
+      }
     }
     paintCards();
     holdInput();
@@ -3325,7 +3482,7 @@ body[data-share] .tv-share-off{display:none}
       at(lead, open);
       at(pull, () => body.classList.add('tv-rv-3'));
       at(pull + 400, () => body.classList.add('tv-rv-4'));           // panels return as the camera settles
-      at(meet, () => body.classList.add('tv-rv-2'));                 // the opponent arrives in its place
+      at(meet, () => { body.classList.add('tv-rv-2'); document.dispatchEvent(new Event('tv-standup')); });   // the opponent arrives: flips up like a paper standee
       at(meet + (opponent ? 450 : 150), end);
     }));
     addEventListener('pointerdown', end, true); addEventListener('keydown', end, true);
@@ -3730,28 +3887,74 @@ body[data-share] .tv-share-off{display:none}
   const KEY = 'tv-guide-v1';
   const zh = () => window.TVi18n && TVi18n.lang === 'zh';
   const STEPS = [
-    {at: '#viewport',
+    // An overview first (2026-12-07, user: start the guide with what kind of game this is). Says nothing about rules.
+    {at: null, fig: 'loop',
+     en: ['Welcome', 'TransVerse is a turn-based card game. Nothing here is explained to you: play a card, watch what changes, test your guesses, think, and find the pattern. The next panels show where everything is.'],
+     zh: ['欢迎', 'TransVerse 是一款回合制卡牌游戏。这里的一切，都没有人向你解释：出一张牌，看看什么变了；试探你的猜想，思考，发现规律。接下来几页，告诉你每样东西在哪里。']},
+    {at: '#viewport', fig: 'scene',
      en: ['The scene', 'The Universe you are in. The tag in its corner says where you are: the camp, or which Episode and Encounter.'],
      zh: ['画面', '你所在的宇宙。画面角上的标签告诉你身在何处：营地（Camp），或第几世、第几场（Episode · Encounter）。']},
-    {at: '#hud',
+    {at: '#hud', fig: 'hud',
      en: ['You · Turn · Them', 'Your state, the turn number and your opponent’s state, as the game shows them. A value that changes is briefly highlighted.'],
      zh: ['你 · 回合 · 对手', '你的状态、回合数和对手的状态，以游戏显示的为准。数值变化时会短暂高亮。']},
-    {at: '#choices',
-     en: ['Your cards', 'Click a card to play it. Playing a card is the same as typing its name and pressing Enter.'],
-     zh: ['手牌', '点一张牌就是打出它，和输入它的名字再按 Enter 完全一样。']},
-    {at: '.console',
+    {at: '#choices', fig: 'cards',
+     en: ['Your cards', 'Click a card to play it. Playing a card is the same as typing its name and pressing Enter. What it changed shows at once in the scene, and in the Record.'],
+     zh: ['手牌', '点一张牌就是打出它，和输入它的名字再按 Enter 完全一样。它带来的变化，会立刻显示在画面里，也会写进记录。']},
+    {at: '.console', fig: 'keys',
      en: ['Keys and typing', 'END (the dark key) ends your turn. In the camp, RESET starts the practice over and LEAVE leaves the camp. Instead of clicking, you can also type an operation name or a command in the line and press Enter.'],
      zh: ['按键与输入', 'END（深色的那个键）结束本回合。在营地里，RESET 重新开始练习，LEAVE 离开营地。不想点的话，也可以在输入行里输入操作名或指令，再按 Enter。']},
-    {at: '#workNoteBox',
+    {at: '#workNoteBox', fig: 'note',
      en: ['Working note', 'A note to yourself during an Encounter. What you write here goes with your next move and replaces your previous note. It is shown to you at every step of the Encounter and cleared when the Encounter ends (at most 200 tokens; a longer note is cut).'],
      zh: ['工作便签', '一场战斗里写给自己的便签。这里写的内容会随你的下一步一起提交，并替换之前的便签；本场每一步都会显示给你，本场结束时清空（最多 200 个 token，超出的部分会被截掉）。']},
-    {at: '.journal',
+    {at: '.journal', fig: 'record',
      en: ['Record', 'Everything the game tells you, in order. The newest entry is at the bottom; LATEST jumps to it. The box at the top shows the latest feedback.'],
      zh: ['记录', '游戏告诉你的一切，按时间排列。最新的在最下面，点“最新”可以跳过去。顶部的方框显示最近一次反馈。']},
-    {at: null,
+    {at: null, fig: 'ready',
      en: ['Ready', 'That is all. GUIDE at the top shows this again. In the camp, press LEAVE when you are ready to go on.'],
      zh: ['出发', '就这些。顶部的“指引”可以随时再看一遍。在营地里准备好了，就按 LEAVE 出发。']},
   ];
+  // Small moving pictures, one per panel (2026-12-07, PI: add something non-verbal to the guide, easier for people to
+  // learn from). They show the page's mechanics only (a card goes in, a value changes, a line is added); every digit is
+  // a placeholder and no shape stands for what a card or a value means.
+  const C = 'var(--tv-accent,#3E6B48)';
+  const cardIcon = (x, y) => `<rect x="${x - 9}" y="${y - 12}" width="18" height="24" rx="3" class="tvg-ink"/><circle cx="${x}" cy="${y}" r="4" class="tvg-ink"/>`;
+  const FIG = {
+    loop: `<svg viewBox="0 0 320 100"><defs><marker id="tvgA" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#B9B3A7"/></marker></defs>
+      ${[40, 120, 200, 280].map((x, i) => `<g class="tvg-step tvg-n${i}"><circle cx="${x}" cy="46" r="23" class="tvg-ring"/>${[
+        cardIcon(x, 46),
+        `<path d="M${x - 13} 46Q${x} 33 ${x + 13} 46Q${x} 59 ${x - 13} 46Z" class="tvg-ink"/><circle cx="${x}" cy="46" r="4" class="tvg-dot"/>`,
+        `<text x="${x}" y="54" text-anchor="middle" class="tvg-q">?</text>`,
+        `<rect x="${x - 11}" y="50" width="6" height="6" class="tvg-fill"/><rect x="${x - 3}" y="44" width="6" height="12" class="tvg-fill"/><rect x="${x + 5}" y="38" width="6" height="18" class="tvg-fill"/>`][i]}</g>`).join('')}
+      ${[0, 1, 2].map(i => `<line x1="${68 + i * 80}" y1="46" x2="${92 + i * 80}" y2="46" class="tvg-arrow" marker-end="url(#tvgA)"/>`).join('')}
+      <path d="M280 72C258 98 62 98 40 72" class="tvg-arrow tvg-dash" marker-end="url(#tvgA)"/></svg>`,
+    scene: `<svg viewBox="0 0 320 100"><rect x="60" y="8" width="200" height="84" rx="3" class="tvg-paper"/>
+      <path d="M60 72Q110 48 160 66T260 58V92H60Z" class="tvg-hill"/><path d="M60 80Q130 62 200 78T260 74V92H60Z" class="tvg-hill2"/>
+      <rect x="68" y="15" width="38" height="13" rx="2" class="tvg-tag"/><rect x="74" y="20" width="26" height="3" rx="1.5" fill="#FFF"/></svg>`,
+    hud: hudFig(''), you: hudFig('you'), them: hudFig('them'),
+    cards: `<svg viewBox="0 0 320 100"><g class="tvg-strip"><rect x="92" y="6" width="136" height="24" rx="3" class="tvg-paper"/>
+      <circle cx="108" cy="18" r="5" class="tvg-ink" style="stroke:${C}"/><text x="122" y="22" class="tvg-mono">→</text>
+      <rect x="138" y="10" width="78" height="16" rx="2" class="tvg-chip"/><text x="177" y="22" text-anchor="middle" class="tvg-mono">2 → 1</text></g>
+      ${[122, 160, 198].map((x, i) => `<g class="tvg-card${i === 1 ? ' tvg-play' : ''}"><rect x="${x - 16}" y="52" width="32" height="42" rx="4" class="tvg-cardface"/><circle cx="${x}" cy="68" r="6" class="tvg-ink" style="stroke:${C}"/><rect x="${x - 9}" y="81" width="18" height="3" rx="1.5" fill="#B9B3A7"/></g>`).join('')}</svg>`,
+    keys: `<svg viewBox="0 0 320 100"><rect x="44" y="22" width="64" height="58" rx="3" class="tvg-paper"/><rect x="62" y="30" width="28" height="4" rx="2" fill="#B9B3A7"/>
+      <text x="76" y="68" text-anchor="middle" class="tvg-big tvg-was">1</text><text x="76" y="68" text-anchor="middle" class="tvg-big tvg-now">2</text>
+      <g class="tvg-press"><rect x="150" y="32" width="120" height="38" rx="3" fill="#161616"/><text x="210" y="56" text-anchor="middle" class="tvg-key">END →</text></g></svg>`,
+    note: `<svg viewBox="0 0 320 100"><g class="tvg-sheet"><rect x="105" y="8" width="110" height="84" rx="3" class="tvg-note"/>
+      ${[30, 46, 62, 78].map((y, i) => `<line x1="120" y1="${y}" x2="${i === 3 ? 170 : 200}" y2="${y}" class="tvg-line tvg-l${i}"/>`).join('')}</g></svg>`,
+    record: `<svg viewBox="0 0 320 100"><rect x="90" y="4" width="140" height="92" rx="3" class="tvg-paper"/><clipPath id="tvgR"><rect x="90" y="4" width="140" height="92"/></clipPath>
+      <g clip-path="url(#tvgR)"><g class="tvg-scroll">${[18, 34, 50, 66, 82].map((y, i) => `<rect x="104" y="${y}" width="${[96, 70, 104, 84, 92][i]}" height="5" rx="2.5" class="tvg-rline${i === 4 ? ' tvg-new' : ''}"/>`).join('')}</g></g>
+      <path d="M246 34V70M238 62L246 70L254 62" class="tvg-arrow" style="stroke:${C}"/></svg>`,
+    ready: `<svg viewBox="0 0 320 100"><rect x="138" y="12" width="44" height="78" rx="2" class="tvg-glow"/>
+      <rect x="138" y="12" width="44" height="78" rx="2" class="tvg-leaf"/><rect x="134" y="8" width="52" height="84" rx="3" class="tvg-frame"/><path d="M60 92H260" class="tvg-arrow"/></svg>`,
+  };
+  function hudFig(focus) {
+    const box = (x, w, side) => `<rect x="${x}" y="18" width="${w}" height="64" rx="3" class="tvg-paper${focus === side ? ' tvg-focus' : ''}"/>`;
+    return `<svg viewBox="0 0 320 100">${box(14, 118, 'you')}${box(140, 40, 'turn')}${box(188, 118, 'them')}
+      <rect x="26" y="28" width="26" height="4" rx="2" fill="#B9B3A7"/><rect x="152" y="28" width="16" height="4" rx="2" fill="#B9B3A7"/><rect x="200" y="28" width="30" height="4" rx="2" fill="#B9B3A7"/>
+      <rect x="22" y="46" width="44" height="24" rx="3" class="tvg-flash"/>
+      <text x="44" y="65" text-anchor="middle" class="tvg-big tvg-was">2</text><text x="44" y="65" text-anchor="middle" class="tvg-big tvg-now">1</text>
+      <text x="96" y="65" text-anchor="middle" class="tvg-big tvg-dim">7</text><text x="160" y="65" text-anchor="middle" class="tvg-big">1</text>
+      <text x="246" y="65" text-anchor="middle" class="tvg-big tvg-dim">?</text></svg>`;
+  }
   const UI = {en: {skip: 'Skip', back: 'Back', next: 'Next', done: 'Start', guide: 'Guide'},
               zh: {skip: '跳过', back: '上一步', next: '下一步', done: '开始', guide: '指引'}};
   const ui = k => UI[zh() ? 'zh' : 'en'][k];
@@ -3766,7 +3969,7 @@ body[data-share] .tv-share-off{display:none}
   function build() {
     root = document.createElement('div');
     root.className = 'tv-guide'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-labelledby', 'tvGuideTitle');
-    root.innerHTML = '<div class="tv-guide-dim"></div><div class="tv-guide-hole"></div><div class="tv-guide-card"><p class="tv-guide-count"></p><h2 id="tvGuideTitle"></h2><p class="tv-guide-text"></p>'
+    root.innerHTML = '<div class="tv-guide-dim"></div><div class="tv-guide-hole"></div><div class="tv-guide-card"><p class="tv-guide-count"></p><div class="tv-guide-fig" aria-hidden="true"></div><h2 id="tvGuideTitle"></h2><p class="tv-guide-text"></p>'
       + '<div class="tv-guide-actions"><button type="button" class="tv-guide-skip"></button><span><button type="button" class="tv-guide-back"></button><button type="button" class="tv-guide-next"></button></span></div></div>';
     dim = root.querySelector('.tv-guide-dim'); hole = root.querySelector('.tv-guide-hole'); card = root.querySelector('.tv-guide-card');
     root.querySelector('.tv-guide-skip').onclick = close;
@@ -3817,6 +4020,7 @@ body[data-share] .tv-share-off{display:none}
     const step = steps[index], text = step[zh() ? 'zh' : 'en'];
     root.querySelector('.tv-guide-count').textContent = `${index + 1} / ${steps.length}`;
     root.querySelector('#tvGuideTitle').textContent = text[0];
+    const fig = root.querySelector('.tv-guide-fig'); fig.innerHTML = FIG[step.fig] || ''; fig.hidden = !FIG[step.fig];
     root.querySelector('.tv-guide-text').textContent = text[1];
     root.querySelector('.tv-guide-skip').textContent = ui('skip');
     root.querySelector('.tv-guide-skip').hidden = index === steps.length - 1;
@@ -3835,14 +4039,14 @@ body[data-share] .tv-share-off{display:none}
     const noteKey = document.body.classList.contains('tv-arena') && document.body.dataset.note !== 'open';
     // The arena spreads the panels over a full-window scene: point at the place tag, and at YOU and THEM separately.
     const ARENA = {
-      '#viewport': [{at: '.tv-caption',
+      '#viewport': [{at: '.tv-caption', fig: 'scene',
         en: ['Where you are', 'The tag at the upper left says where you are: the camp, or which Episode and Encounter. The world fills the screen; your opponent stands ahead of you, to the right.'],
         zh: ['身在何处', '左上角的标签告诉你身在何处：营地，或第几世、第几场。整个画面就是你所在的世界；对手站在你前方偏右。']}],
       '#hud': [
-        {at: '.hud-you',
+        {at: '.hud-you', fig: 'you',
          en: ['You', 'Your state, as the game shows it, above the traveller. The turn number is at the top of the screen. A value that changes is briefly highlighted.'],
          zh: ['你', '你的状态，以游戏显示的为准，显示在旅人上方。回合数在屏幕顶部。数值变化时会短暂高亮。']},
-        {at: '.hud-them',
+        {at: '.hud-them', fig: 'them',
          en: ['Them', 'Your opponent\u2019s name and state, as the game shows them.'],
          zh: ['对手', '对手的名字和状态，以游戏显示的为准。']}],
     };
@@ -4023,6 +4227,10 @@ body[data-share] .tv-share-off{display:none}
       if (!run) {
         const spec = IDLE[Number(a.dataset.universe)] || IDLE[1];
         run = {loop: idle.animate(spec.frames, {duration: spec.ms, iterations: Infinity, easing: 'ease-in-out'}), tremble: null};
+        // Paper standee in a light draught (2026-12-02, user): a slow turn of a few degrees either way, so even at rest it
+        // reads as a cut-out standing in the set. The actor box has a perspective (skin-adapter.css).
+        run.sway = idle.animate([{rotate: 'y 0deg'}, {rotate: 'y 5deg', offset: .25}, {rotate: 'y 0deg', offset: .5}, {rotate: 'y -5deg', offset: .75}, {rotate: 'y 0deg'}],
+          {duration: 6400, iterations: Infinity, easing: 'ease-in-out', delay: -Math.random() * 6400});
         idleRuns.set(idle, run);
       }
       run.loop.playbackRate = s >= 2 ? 1.8 : s === 1 ? 1.3 : 1;
@@ -4098,6 +4306,21 @@ body[data-share] .tv-share-off{display:none}
     box.animate([{transform: 'none', filter: 'none'}, {transform: 'translateY(-3%) scale(1.04)', filter: 'brightness(1.25) drop-shadow(0 0 16px var(--tv-accent))', offset: .45},
       {transform: 'none', filter: 'none'}], {duration: 700, easing: EASE});
   }
+  // Paper standee (2026-12-02, user: opponents should feel like cardboard cut-outs standing in the set). A new opponent
+  // flips up from lying flat on the ground, hinged at its feet, with a little overshoot; the fall below knocks it flat
+  // backward the same way. Retries until the figure is on screen.
+  function standUp(tries = 0) {
+    const a = actorEl();
+    if (!a) { if (tries < 30) setTimeout(() => standUp(tries + 1), 60); return; }
+    const box = act(a); if (!box || REDUCED()) return;
+    box.style.transformOrigin = '50% 100%';
+    box.animate([
+      {transform: 'perspective(900px) rotateX(84deg)', filter: 'brightness(.55)', easing: 'cubic-bezier(.25,.9,.35,1.15)'},
+      {transform: 'perspective(900px) rotateX(-7deg)', filter: 'brightness(1.08)', offset: .62, easing: 'ease-in-out'},
+      {transform: 'perspective(900px) rotateX(3deg)', offset: .82, easing: 'ease-in-out'},
+      {transform: 'perspective(900px) rotateX(0deg)', filter: 'none'}], {duration: 720});
+  }
+  document.addEventListener('tv-standup', () => standUp());
   // The fall: played on a copy where the actor last stood, since the GUI takes the figure away as the Encounter ends.
   function fall() {
     const layer = fx(), a = lastActor, r = lastRect;
@@ -4112,19 +4335,20 @@ body[data-share] .tv-share-off{display:none}
     layer.append(copy);
     const box = copy.querySelector('.tv-actor-act');
     copy.animate([{opacity: 1}, {opacity: 1, offset: .78}, {opacity: 0}], {duration: 1100, fill: 'forwards'}).finished.then(() => copy.remove(), () => copy.remove());
-    // Struck (bright, thrown back) → sags → falls over and darkens; each leg has its own easing.
+    // Struck (bright) → wobbles like a cardboard standee → knocked flat backward, hinged at its feet (2026-12-02).
+    box.style.transformOrigin = '50% 100%';
     box.animate([
-      {transform: 'none', filter: 'none', easing: 'cubic-bezier(.2,.7,.3,1)'},
-      {transform: 'translateX(3%) rotate(-6deg) scale(1.03,.97)', filter: 'brightness(1.9)', offset: .14, easing: 'ease-in-out'},
-      {transform: 'translateY(5%) rotate(3deg) scale(1.04,.86)', filter: 'brightness(.85) saturate(.6)', offset: .42, easing: 'cubic-bezier(.55,0,.8,.3)'},
-      {transform: 'translateY(18%) translateX(-4%) rotate(14deg) scale(1.1,.6)', filter: 'brightness(.35) saturate(0)'}],
+      {transform: 'perspective(900px) rotateX(0deg)', filter: 'none', easing: 'cubic-bezier(.2,.7,.3,1)'},
+      {transform: 'perspective(900px) rotateX(-10deg) rotateZ(-3deg)', filter: 'brightness(1.9)', offset: .16, easing: 'ease-in-out'},
+      {transform: 'perspective(900px) rotateX(12deg) rotateZ(2deg)', filter: 'brightness(.9)', offset: .38, easing: 'cubic-bezier(.55,0,.9,.4)'},
+      {transform: 'perspective(900px) rotateX(86deg)', filter: 'brightness(.35) saturate(.2)'}],
       {duration: 1100, fill: 'forwards'});
     const p = spot(0.55);
     impact(p.x, p.y, true); shake(1.8);
   }
   const beat = (kind, extra = {}) => document.dispatchEvent(new CustomEvent('tv-beat', {detail: {kind, ...extra}}));
   function play(out, a) {
-    if (out.begin) { beat('begin'); return; }
+    if (out.begin) { beat('begin'); setTimeout(() => { if (!document.body.classList.contains('tv-reveal')) standUp(); }, 60); return; }
     const big = st.max ? out.enemyLoss >= st.max * 0.2 : out.enemyLoss >= 15;
     if (out.died) beat('fall');
     else if (out.enemyLoss) beat('hurt', {big});
@@ -4177,6 +4401,172 @@ body[data-share] .tv-share-off{display:none}
   }
   document.addEventListener('DOMContentLoaded', start);
   window.TVActor = Object.freeze({state: () => ({...st, stage: stage()})});
+})();
+
+/* What a move did, where the move was made (2026-12-07, user: in a fight people find it hard to connect the card they
+ * played with its effect on the current page). The effect line the Record already writes ("doln  ->  a1: 2->1, A5: 0->5")
+ * is shown again in the scene, just above the status bar and the hand:
+ *   - the played card's sign and name (or END), then the changes, grouped under YOU (a/A labels) and THEM (b/B labels),
+ *     exactly as the HUD groups them;
+ *   - the played card flies from the hand into that line;
+ *   - each changed value in the status bar keeps a small signed difference beside it until the next move.
+ * Nothing is added that the Record does not say: no colours for good or bad, no names for what a value means. */
+(function () {
+  'use strict';
+  const zh = () => window.TVi18n && TVi18n.lang === 'zh';
+  const REDUCED = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('tv-reduced');
+  const LINE = /^\s*(.+?)\s{2,}->\s{2,}(.*)$/;
+  const CHANGE = /\b([A-Za-z]\d+): (-?\d+)->(-?\d+)/g;
+  const ENDS = /^(?:end turn|结束回合)$/i;
+  const signs = new Map();                 // card name -> its sign (svg markup), read from the hand
+  let strip = null, last = new Map();       // label -> {from, to} of the latest move
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function ensure() {
+    const v = document.getElementById('viewport');
+    if (!v) return null;
+    if (!strip || !v.contains(strip)) {
+      strip = el('div', 'tv-effect'); strip.setAttribute('aria-live', 'polite'); strip.hidden = true;
+      v.append(strip);
+    }
+    return strip;
+  }
+  function learnSigns() {
+    for (const art of document.querySelectorAll('#choices .card-art[data-sign]')) {
+      const name = (art.dataset.sign.split(':')[1] || '').trim();
+      if (name && !signs.has(name)) signs.set(name, art.innerHTML);
+    }
+  }
+
+  // ---- the line ----
+  function parse(text) {
+    const out = [];
+    for (const raw of (text || '').split('\n')) {
+      const m = LINE.exec(raw);
+      if (!m) continue;
+      const who = m[1].trim(), rest = m[2].trim(), changes = [];
+      for (const [, label, a, b] of rest.matchAll(CHANGE)) changes.push({label, from: Number(a), to: Number(b)});
+      out.push({who, end: ENDS.test(who), changes, rest});
+    }
+    return out;
+  }
+  function render(moves) {
+    const s = ensure(); if (!s) return;
+    s.replaceChildren();
+    for (const mv of moves.slice(-2)) {
+      const row = el('div', 'tv-effect-row');
+      const who = el('span', 'tv-effect-who' + (mv.end ? ' tv-effect-end' : ''));
+      if (!mv.end && signs.has(mv.who)) { const i = el('span', 'tv-effect-sign'); i.innerHTML = signs.get(mv.who); who.append(i); }
+      who.append(el('span', 'tv-effect-name', mv.end ? 'END' : mv.who));
+      row.append(who, el('span', 'tv-effect-arrow', '→'));
+      if (!mv.changes.length) row.append(el('span', 'tv-effect-plain', mv.rest));
+      for (const side of ['you', 'them']) {
+        const mine = mv.changes.filter(c => (side === 'you') === /^a/i.test(c.label));
+        if (!mine.length) continue;
+        const g = el('span', 'tv-effect-side');
+        g.append(el('span', 'tv-effect-tag', side === 'you' ? (zh() ? '你' : 'YOU') : (zh() ? '对手' : 'THEM')));
+        for (const c of mine) {
+          const chip = el('span', 'tv-effect-chg');
+          chip.append(el('b', null, c.label), document.createTextNode(` ${c.from}→${c.to}`));
+          g.append(chip);
+        }
+        row.append(g);
+      }
+      s.append(row);
+    }
+    s.hidden = false;
+    if (!REDUCED()) s.animate([{opacity: 0, translate: '0 6px'}, {opacity: 1, translate: '0 0'}], {duration: 260, easing: 'cubic-bezier(.3,.6,.3,1)'});
+  }
+  function clear() { if (strip) { strip.hidden = true; strip.replaceChildren(); } last = new Map(); zeros = new Set(); mark(); }
+
+  // ---- the differences beside the status bar's values ----
+  // A value that drops to 0 leaves the status bar in the GUI. Here it stays, as "a1=0", where the Record says it is 0:
+  // a lowercase value (YOU a…, THEM b…) for the rest of the Encounter, until a later line raises it again; an uppercase
+  // one only until the next move (2026-12-07, user: a used-up value should read 0, not vanish).
+  let zeros = new Set();
+  const labelOf = node => { const m = /^\s*([A-Za-z]\d+)/.exec(node.textContent || ''); return m && m[1]; };
+  const num = l => Number(l.slice(1));
+  function mark() {
+    const hud = document.getElementById('hud'); if (!hud) return;
+    const shown = new Map();
+    for (const node of hud.querySelectorAll('.slot:not(.tv-zero)')) { const l = labelOf(node); if (l) shown.set(l, node); }
+    // the zero slots: keep the ones still wanted, drop the rest
+    const want = new Set([...zeros].filter(l => !shown.has(l)));
+    for (const [l, c] of last) if (c.to === 0 && !shown.has(l)) want.add(l);
+    for (const node of hud.querySelectorAll('.slot.tv-zero')) { const l = labelOf(node); if (!want.has(l) || node.dataset.side !== (/^a/i.test(l) ? 'you' : 'them')) node.remove(); else shown.set(l, node); }
+    for (const l of want) {
+      if (shown.has(l)) continue;
+      const side = /^a/i.test(l) ? '.hud-you' : '.hud-them', row = hud.querySelector(`${side} .slots.${/^[a-z]/.test(l) ? 'standing' : 'transient'}`);
+      if (!row) continue;
+      const z = document.createElement('span');
+      z.className = 'slot tv-value tv-zero'; z.dataset.side = /^a/i.test(l) ? 'you' : 'them'; z.textContent = `${l}=0`;
+      const after = [...row.querySelectorAll('.slot')].find(n => { const k = labelOf(n); return k && num(k) > num(l); });
+      row.insertBefore(z, after || null);
+      shown.set(l, z);
+    }
+    for (const [l, node] of shown) {
+      const c = last.get(l);
+      const d = c && c.to !== c.from ? (c.to > c.from ? '+' : '−') + Math.abs(c.to - c.from) : null;
+      if (d) { if (node.dataset.delta !== d) node.dataset.delta = d; }
+      else if (node.dataset.delta) delete node.dataset.delta;
+    }
+  }
+
+  // ---- the card's flight from the hand into the line ----
+  function fly(card) {
+    if (REDUCED() || document.body.dataset.phase !== 'act') return;
+    const s = ensure(); if (!s) return;
+    const r = card.getBoundingClientRect(); if (!r.width) return;
+    const ghost = card.cloneNode(true);
+    ghost.classList.add('tv-effect-ghost'); ghost.removeAttribute('id'); ghost.setAttribute('aria-hidden', 'true');
+    Object.assign(ghost.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px'});
+    document.body.append(ghost);
+    const wasHidden = s.hidden; s.hidden = false;
+    const t = s.getBoundingClientRect(); s.hidden = wasHidden && !s.childNodes.length;
+    const dx = (t.left + Math.min(60, t.width / 2)) - (r.left + r.width / 2), dy = (t.top + t.height / 2) - (r.top + r.height / 2);
+    ghost.animate([{transform: 'none', opacity: 1}, {transform: `translate(${dx}px, ${dy}px) scale(.38)`, opacity: 0}],
+      {duration: 420, easing: 'cubic-bezier(.4,0,.2,1)'}).finished.then(() => ghost.remove(), () => ghost.remove());
+  }
+
+  // ---- reading the Record as it grows ----
+  const done = new WeakSet();
+  let encounter = '';
+  function onRecord(mutations) {
+    const added = [];
+    for (const m of mutations) for (const n of m.addedNodes) if (n.nodeType === 1 && n.classList.contains('transcript-item') && !done.has(n)) added.push(n);
+    if (!added.length) return;
+    added.forEach(n => done.add(n));
+    if (added.length > 3) return;                                   // the whole Record redrawn (a reload): nothing to show
+    let moves = [];
+    for (const item of added) {
+      const text = item.textContent || '';
+      if (/(?:encounter|fight) begins|遭遇开始/.test(text)) { clear(); moves = []; }
+      moves.push(...parse(text));
+    }
+    if (!moves.length) return;
+    last = new Map();
+    for (const mv of moves) for (const c of mv.changes) last.set(c.label, last.has(c.label) ? {from: last.get(c.label).from, to: c.to} : c);
+    for (const [l, c] of last) if (/^[a-z]/.test(l)) { if (c.to === 0) zeros.add(l); else zeros.delete(l); }
+    render(moves);
+    mark();
+  }
+  function start() {
+    const t = document.getElementById('transcript');
+    if (!t) return;
+    for (const item of t.querySelectorAll('.transcript-item')) done.add(item);
+    new MutationObserver(onRecord).observe(t, {childList: true});
+    const hud = document.getElementById('hud');
+    if (hud) new MutationObserver(() => mark()).observe(hud, {childList: true, subtree: true, characterData: true});
+    const hand = document.getElementById('choices');
+    if (hand) { learnSigns(); new MutationObserver(learnSigns).observe(hand, {childList: true, subtree: true}); }
+    document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('#choices .hand-card'); if (c && !c.disabled) fly(c); }, true);
+    // A new place (another Encounter, the notes between them, the camp left) starts with an empty line.
+    new MutationObserver(() => {
+      const b = document.body.dataset, key = [b.universe, b.episode, b.encounter].join('|');
+      if (b.phase !== 'act' || key !== encounter) { if (key !== encounter || b.phase === 'note') clear(); encounter = key; }
+    }).observe(document.body, {attributes: true, attributeFilter: ['data-phase', 'data-encounter', 'data-episode', 'data-universe']});
+  }
+  document.addEventListener('DOMContentLoaded', start);
 })();
 
 /* 2.5D stage (prototype, 2026-11-30; user: "make it 3D, like a modern turn-based battle", agreed on 2.5D first).
@@ -4302,11 +4692,12 @@ body[data-share] .tv-share-off{display:none}
 (function () {
   'use strict';
   const KEY = 'tv-panel';
-  // Two views (2026-11-30, user): Immersive (this arena) and Classic (the one-column page). Immersive needs a wide screen;
-  // there the player may choose Classic under SHOW (kept in this browser). Phones always get Classic.
+  // Two views (2026-11-30, user): Immersive (this arena) and Classic (the game page with the Record beside the scene).
+  // 2026-12-01, user: Classic is the main view (the default); the player chooses on the start page before entering, or
+  // later under SHOW (kept in this browser). Immersive needs a wide screen; phones always get Classic.
   const VIEW_KEY = 'tv-view';
   const roomy = () => matchMedia('(min-width: 900px) and (min-height: 560px)').matches;
-  const chosen = () => { try { return localStorage.getItem(VIEW_KEY) === 'classic' ? 'classic' : 'immersive'; } catch (_) { return 'immersive'; } };
+  const chosen = () => { try { return localStorage.getItem(VIEW_KEY) === 'immersive' ? 'immersive' : 'classic'; } catch (_) { return 'classic'; } };
   const wide = () => roomy() && chosen() === 'immersive';
   const REDUCED = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.classList.contains('tv-reduced');
   const zh = () => window.TVi18n && TVi18n.lang === 'zh';
@@ -4413,7 +4804,7 @@ body[data-share] .tv-share-off{display:none}
     const host = v.querySelector('.tv-plane-hero') || v.querySelector('.tv-stage3d .tv-cam') || v;
     if (!hero) {
       hero = document.createElement('div'); hero.id = 'tvHero'; hero.className = 'tv-hero'; hero.setAttribute('aria-hidden', 'true');
-      hero.innerHTML = '<div class="tv-hero-act"><img src="art/traveller.webp" alt=""></div>';
+      hero.innerHTML = '<div class="tv-hero-act"><img src="art/traveller-back.webp" alt=""></div>';   // in battle the traveller is seen from behind (2026-12-02, user)
       if (!REDUCED()) hero.querySelector('img').animate([{transform: 'translateY(0) scaleY(1)'}, {transform: 'translateY(-0.6%) scaleY(1.012)'}, {transform: 'translateY(0) scaleY(1)'}],
         {duration: 3400, iterations: Infinity, easing: 'ease-in-out'});
     }
@@ -4454,6 +4845,7 @@ body[data-share] .tv-share-off{display:none}
     b.textContent = zh() ? `画面：${v === 'immersive' ? '沉浸版' : '经典版'}` : `View: ${v === 'immersive' ? 'Immersive' : 'Classic'}`;
     b.setAttribute('aria-label', zh() ? '切换沉浸版 / 经典版' : 'Switch between the Immersive and Classic views');
     document.body.dataset.view = wide() ? 'immersive' : 'classic';
+    for (const r of document.querySelectorAll('input[name="tvView"]')) r.checked = r.value === v;   // the start page's choice
   }
   function sync() {
     document.body.classList.toggle('tv-arena', wide());
@@ -4468,11 +4860,17 @@ body[data-share] .tv-share-off{display:none}
     if (choices) new MutationObserver(fan).observe(choices, {childList: true});
     new MutationObserver(() => { if (wide()) traveller(); }).observe(document.body, {attributes: true, attributeFilter: ['data-universe', 'data-stage']});
     addEventListener('resize', sync);
+    // The start page's view choice (before entering a Universe).
+    for (const r of document.querySelectorAll('input[name="tvView"]')) r.addEventListener('change', () => {
+      if (!r.checked) return;
+      try { localStorage.setItem(VIEW_KEY, r.value === 'immersive' ? 'immersive' : 'classic'); } catch (_) {}
+      sync();
+    });
     sync();
   });
   window.TVArena = Object.freeze({setPanel});
 })();
-</script><script>window.TV_LOG_ENDPOINT = "https://transverse-logs.transverse.workers.dev";</script><script src="src/local-api.js?v=ac864cf3fd"></script>
+</script><script>window.TV_LOG_ENDPOINT = "https://transverse-logs.transverse.workers.dev";</script><script src="src/local-api.js?v=39cf9b9e33"></script>
   <script>
     'use strict';
     const $ = id => document.getElementById(id);
@@ -4675,7 +5073,11 @@ body[data-share] .tv-share-off{display:none}
         if (event.type === 'error' && event.text) message(event.text);
       }
     }
+    // Site (2026-12-01): the screen used to change only at the next 0.4 s poll after a move (a constant ~0.5 s stall
+    // after playing a card). A move now asks for the new state at once; one poll runs at a time.
     async function poll() {
+      if (session.polling) { session.pollSoon = true; return; }
+      session.polling = true; window.clearTimeout(session.pollTimer);
       const generation = session.generation;
       try {
         const data = await request(`/api/state?after=${session.after}`);
@@ -4704,7 +5106,10 @@ body[data-share] .tv-share-off{display:none}
         if (running() && !session.active) { $('inputArea').hidden = false; $('actionInput').hidden = true; $('noteForm').hidden = true; $('waiting').hidden = false; }
         applyLook();
       } catch (_) { if (generation === session.generation) session.connected = false; }
-      finally { controls(); window.setTimeout(poll, 400); }
+      finally {
+        session.polling = false; controls();
+        if (session.pollSoon) { session.pollSoon = false; poll(); } else session.pollTimer = window.setTimeout(poll, 400);
+      }
     }
     async function submit(value) {
       if (!session.active || session.submitting || !session.connected || !running()) return;
@@ -4717,6 +5122,7 @@ body[data-share] .tv-share-off{display:none}
         await request('/api/input', {prompt_id:prompt.prompt_id, value});
         if (session.active && session.active.prompt_id === prompt.prompt_id) { session.active = null; $('actionInput').hidden = true; $('noteForm').hidden = true; $('waiting').hidden = false; }
         clearDraft(prompt.prompt_id);
+        poll();
       } catch (error) { message(unreachable(error) ? 'Your input was not confirmed. Reconnecting; keep what you typed.' : error.message); }
       finally { session.submitting = false; controls(); }
     }

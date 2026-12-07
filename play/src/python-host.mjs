@@ -18,6 +18,10 @@ export async function loadGame(indexURL, readJSON, readBytes, progress = () => {
   py.runPython(`
 import os, sys
 os.environ['TIKTOKEN_CACHE_DIR'] = '/token-cache'
+# Each step re-imports the engine from scratch (browser_runtime._fresh_engine). Pyodide turns bytecode caching off by
+# default, so every import recompiled ~29k lines; with the .pyc files kept in the in-memory file system a step takes
+# about a quarter of the time (2026-12-01: ~175 ms -> ~40 ms). The sources and the engine's output are unchanged.
+sys.dont_write_bytecode = False
 sys.path.insert(0, '/app/src')
 # Research-only solver/ledger modules import POSIX locks. They are never used
 # by the human path. Fail closed if a future change attempts to use them.
