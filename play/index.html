@@ -1209,7 +1209,8 @@ body[data-share] .tv-share-off{display:none}
 .tv-guide-fig{margin:2px 0 12px;padding:6px 0;background:#F6F3EC;border-radius:3px}
 .tv-guide-fig[hidden]{display:none}
 .tv-guide-fig svg{display:block;width:100%;height:auto;max-height:110px;overflow:visible}
-.tv-guide-fig *{transform-box:fill-box;transform-origin:50% 50%}
+.tvg-step,.tvg-play,.tvg-press,.tvg-sheet,.tvg-strip,.tvg-cursor{transform-box:fill-box;transform-origin:50% 50%}
+.tvg-leaf,.tvg-pop-up,.tvg-drawer{transform-box:fill-box}
 .tvg-ink{fill:none;stroke:#161616;stroke-width:2;stroke-linejoin:round}
 .tvg-dot{fill:#161616}
 .tvg-fill{fill:#161616}
@@ -1252,10 +1253,12 @@ body[data-share] .tv-share-off{display:none}
 @keyframes tvg-in{0%,38%{opacity:0}46%,92%{opacity:1}100%{opacity:0}}
 @keyframes tvg-flash{0%,38%{fill:transparent}46%{fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 22%,transparent)}80%,100%{fill:transparent}}
 /* a card leaves the hand and its effect line appears */
-.tvg-play{animation:tvg-play 3.4s ease-in-out infinite}
-.tvg-strip{opacity:0;animation:tvg-strip 3.4s ease-in-out infinite}
-@keyframes tvg-play{0%,12%{transform:none;opacity:1}38%{transform:translateY(-46px) scale(.5);opacity:0}86%{transform:translateY(0) scale(.9);opacity:0}100%{transform:none;opacity:1}}
-@keyframes tvg-strip{0%,34%{opacity:0;transform:translateY(4px)}44%,82%{opacity:1;transform:none}92%,100%{opacity:0}}
+.tvg-play{animation:tvg-play 3.8s ease-in-out infinite}
+.tvg-strip{opacity:0;animation:tvg-strip 3.8s ease-in-out infinite}
+.tvg-cursor{fill:#161616;stroke:#FFF;stroke-width:1.2;stroke-linejoin:round;opacity:0;animation:tvg-cursor 3.8s ease-in-out infinite}
+@keyframes tvg-cursor{0%{opacity:0;transform:translate(22px,16px)}12%{opacity:1;transform:none}16%{opacity:1;transform:scale(.8)}20%{opacity:1;transform:none}30%,100%{opacity:0;transform:none}}
+@keyframes tvg-play{0%,15%{transform:none;opacity:1}21%{transform:translateY(-4px);opacity:1}42%{transform:translateY(-40px) scale(.4);opacity:0}86%{transform:none;opacity:0}96%,100%{transform:none;opacity:1}}
+@keyframes tvg-strip{0%,36%{opacity:0;transform:translateY(4px)}46%,82%{opacity:1;transform:none}92%,100%{opacity:0;transform:none}}
 /* END is pressed and the turn moves on */
 .tvg-press{animation:tvg-press 3s ease-in-out infinite}
 @keyframes tvg-press{0%,26%{transform:none}32%{transform:scale(.93)}40%,100%{transform:none}}
@@ -1264,11 +1267,37 @@ body[data-share] .tv-share-off{display:none}
 @keyframes tvg-replace{0%,62%{transform:none;opacity:1}70%{transform:translateX(-40px);opacity:0}71%{transform:translateX(40px);opacity:0}80%,100%{transform:none;opacity:1}}
 /* the Record: a new line arrives at the bottom, the rest move up */
 @keyframes tvg-new{0%,30%{opacity:0;fill:var(--tv-accent,#3E6B48)}45%{opacity:1;fill:var(--tv-accent,#3E6B48)}85%,100%{opacity:1;fill:#CFCAC0}}
-@keyframes tvg-scroll{0%,30%{transform:translateY(0)}50%,100%{transform:translateY(-16px)}}
 /* ready: the door opens onto light */
 @keyframes tvg-door{0%,20%{transform:scaleX(1)}55%,85%{transform:scaleX(.18)}100%{transform:scaleX(1)}}
 @keyframes tvg-glow{0%,20%{opacity:.4}55%,85%{opacity:1}100%{opacity:.4}}
-@media(prefers-reduced-motion:reduce){.tv-guide-fig *{animation:none!important}.tvg-now,.tvg-strip{opacity:1}.tvg-was{opacity:0}.tvg-line{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.tv-guide-fig *{animation:none!important}.tvg-cursor{opacity:0}.tvg-now,.tvg-strip{opacity:1}.tvg-was{opacity:0}.tvg-line{stroke-dashoffset:0}}
+/* Immersive pictures: the world fills the frame */
+.tvg-world{fill:#24302A}
+.tvg-whill{fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 55%,#1C2420)}
+.tvg-whill2{fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 70%,#141A17)}
+.tvg-walker{fill:#3B3F6E}
+.tvg-stand{fill:#C9B48A}
+.tvg-glass{fill:rgba(14,14,12,.6);stroke:rgba(255,255,255,.22);stroke-width:1}
+.tvg-gfocus{stroke:#FFF;stroke-width:1.8}
+.tvg-wnum{font:600 11px/1 "TV Mono",ui-monospace,monospace;fill:#FFF}
+.tvg-btn-pulse{fill:rgba(255,255,255,.88);animation:tvg-tag 1.8s ease-in-out infinite}
+.tvg-drawer{animation:tvg-drawer 3.6s ease-in-out infinite}
+.tvg-pop-up{animation:tvg-popup 4.2s ease-in-out infinite;transform-origin:100% 100%}
+@keyframes tvg-drawer{0%,18%{transform:translateX(80px)}34%,82%{transform:none}96%,100%{transform:translateX(80px)}}
+@keyframes tvg-popup{0%,8%{transform:scale(.2);opacity:0}18%,86%{transform:none;opacity:1}96%,100%{transform:scale(.2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.tvg-drawer,.tvg-pop-up{transform:none;opacity:1}}
+/* Record pictures (2026-12-07): the latest box takes the new entry as the full record grows at the bottom */
+.tvg-wkey{fill:rgba(255,255,255,.88)}
+.tvg-wtop{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.6}
+.tvg-latest{fill:#F5EEDC;animation:tvg-latest 2.6s ease-in-out infinite}
+.tvg-latestbtn{fill:#FFF;stroke:#B9B3A7;stroke-width:.8}
+.tvg-flashw{fill:transparent;animation:tvg-flashw 2.6s ease-in-out infinite}
+.tvg-latest~.tvg-was{animation:tvg-out26 2.6s ease-in-out infinite}.tvg-latest~.tvg-now{opacity:0;animation:tvg-in26 2.6s ease-in-out infinite}
+@keyframes tvg-latest{0%,30%{fill:#F5EEDC}42%{fill:color-mix(in srgb,var(--tv-accent,#3E6B48) 22%,#F5EEDC)}80%,100%{fill:#F5EEDC}}
+@keyframes tvg-flashw{0%,30%{fill:transparent}42%{fill:rgba(255,255,255,.28)}80%,100%{fill:transparent}}
+@keyframes tvg-out26{0%,32%{opacity:1}40%,100%{opacity:0}}
+@keyframes tvg-in26{0%,32%{opacity:0}40%,100%{opacity:1}}
+@keyframes tvg-scroll{0%,30%{transform:translateY(0)}48%,100%{transform:translateY(-10px)}}
 </style></head>
 <body data-setup-open="true" data-phase="idle">
 <section id="demoWelcome" class="demo-welcome" aria-labelledby="demoTitle">
@@ -3931,21 +3960,85 @@ body[data-share] .tv-share-off{display:none}
       <path d="M60 72Q110 48 160 66T260 58V92H60Z" class="tvg-hill"/><path d="M60 80Q130 62 200 78T260 74V92H60Z" class="tvg-hill2"/>
       <rect x="68" y="15" width="38" height="13" rx="2" class="tvg-tag"/><rect x="74" y="20" width="26" height="3" rx="1.5" fill="#FFF"/></svg>`,
     hud: hudFig(''), you: hudFig('you'), them: hudFig('them'),
-    cards: `<svg viewBox="0 0 320 100"><g class="tvg-strip"><rect x="92" y="6" width="136" height="24" rx="3" class="tvg-paper"/>
-      <circle cx="108" cy="18" r="5" class="tvg-ink" style="stroke:${C}"/><text x="122" y="22" class="tvg-mono">→</text>
-      <rect x="138" y="10" width="78" height="16" rx="2" class="tvg-chip"/><text x="177" y="22" text-anchor="middle" class="tvg-mono">2 → 1</text></g>
-      ${[122, 160, 198].map((x, i) => `<g class="tvg-card${i === 1 ? ' tvg-play' : ''}"><rect x="${x - 16}" y="52" width="32" height="42" rx="4" class="tvg-cardface"/><circle cx="${x}" cy="68" r="6" class="tvg-ink" style="stroke:${C}"/><rect x="${x - 9}" y="81" width="18" height="3" rx="1.5" fill="#B9B3A7"/></g>`).join('')}</svg>`,
+    cards: cardsFig(false),
     keys: `<svg viewBox="0 0 320 100"><rect x="44" y="22" width="64" height="58" rx="3" class="tvg-paper"/><rect x="62" y="30" width="28" height="4" rx="2" fill="#B9B3A7"/>
       <text x="76" y="68" text-anchor="middle" class="tvg-big tvg-was">1</text><text x="76" y="68" text-anchor="middle" class="tvg-big tvg-now">2</text>
       <g class="tvg-press"><rect x="150" y="32" width="120" height="38" rx="3" fill="#161616"/><text x="210" y="56" text-anchor="middle" class="tvg-key">END →</text></g></svg>`,
     note: `<svg viewBox="0 0 320 100"><g class="tvg-sheet"><rect x="105" y="8" width="110" height="84" rx="3" class="tvg-note"/>
       ${[30, 46, 62, 78].map((y, i) => `<line x1="120" y1="${y}" x2="${i === 3 ? 170 : 200}" y2="${y}" class="tvg-line tvg-l${i}"/>`).join('')}</g></svg>`,
-    record: `<svg viewBox="0 0 320 100"><rect x="90" y="4" width="140" height="92" rx="3" class="tvg-paper"/><clipPath id="tvgR"><rect x="90" y="4" width="140" height="92"/></clipPath>
-      <g clip-path="url(#tvgR)"><g class="tvg-scroll">${[18, 34, 50, 66, 82].map((y, i) => `<rect x="104" y="${y}" width="${[96, 70, 104, 84, 92][i]}" height="5" rx="2.5" class="tvg-rline${i === 4 ? ' tvg-new' : ''}"/>`).join('')}</g></g>
-      <path d="M246 34V70M238 62L246 70L254 62" class="tvg-arrow" style="stroke:${C}"/></svg>`,
+    record: recordFig(false),
     ready: `<svg viewBox="0 0 320 100"><rect x="138" y="12" width="44" height="78" rx="2" class="tvg-glow"/>
       <rect x="138" y="12" width="44" height="78" rx="2" class="tvg-leaf"/><rect x="134" y="8" width="52" height="84" rx="3" class="tvg-frame"/><path d="M60 92H260" class="tvg-arrow"/></svg>`,
   };
+  // The Immersive view has its own layout (2026-12-07, user: the guide pictures showed the Classic page there; then: the
+  // status panel sat on the traveller's head). Positions are the arena's own, measured on a 1440x900 window and scaled to
+  // the picture (x 10-310, y 2-98): latest feedback upper left, YOU above and left of the traveller, the turn at the top
+  // centre, THEM upper right by the opponent, the hand fanned beside the traveller, the keys stacked at the lower right
+  // with NOTE above them, RECORD in the top bar opening a drawer from the right.
+  function arena({focus = '', extra = '', under = '', cards = true} = {}) {
+    const glass = (x, y, w, h, name) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" class="tvg-glass${focus === name ? ' tvg-gfocus' : ''}"/>`;
+    const light = (x, y, w, h, cls = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" class="tvg-wkey ${cls}"/>`;
+    const fan = cards ? [[101, -8], [115, 0], [129, 8]].map(([x, r]) => `<rect x="${x - 6.5}" y="77" width="13" height="19" rx="1.5" class="tvg-cardface" transform="rotate(${r} ${x} 96)"/>`).join('') : '';
+    return `<svg viewBox="0 0 320 100"><clipPath id="tvgW"><rect x="10" y="2" width="300" height="96" rx="4"/></clipPath>
+    <g clip-path="url(#tvgW)"><rect x="10" y="2" width="300" height="96" class="tvg-world"/>
+    <path d="M10 62Q90 44 170 58T310 50V98H10Z" class="tvg-whill"/><path d="M10 82Q110 66 200 80T310 74V98H10Z" class="tvg-whill2"/>
+    <path d="M34 97L44 66Q49 57 55 66L66 97Z" class="tvg-walker"/><path d="M47 62L58 56L52 67Z" class="tvg-walker"/>
+    <rect x="213" y="46" width="24" height="30" rx="2" class="tvg-stand"/>
+    ${under}
+    <rect x="14" y="9" width="11" height="4" rx="1" fill="#FFF" class="${focus === 'scene' ? 'tvg-tag' : ''}"/>
+    ${glass(14, 15, 86, 12, 'feedback')}<rect x="18" y="19" width="40" height="1.6" rx=".8" fill="rgba(255,255,255,.55)"/><rect x="18" y="22.5" width="60" height="1.6" rx=".8" fill="rgba(255,255,255,.55)"/>
+    ${glass(14, 42, 48, 10, 'you')}${glass(149, 3, 22, 9, 'turn')}${glass(247, 12, 52, 10, 'them')}
+    ${light(232, 3, 18, 5, 'tvg-wtop')}${light(253, 3, 16, 5, 'tvg-wtop')}${light(272, 3, 18, 5, 'tvg-wtop')}${light(293, 3, 12, 5, 'tvg-wtop')}
+    ${light(287, 70, 17, 5)}${light(254, 77, 24, 5)}${light(280, 77, 24, 5)}<rect x="254" y="84" width="50" height="8" rx="1" fill="#111" stroke="rgba(255,255,255,.3)" stroke-width=".6"/>
+    ${fan}${extra}</g></svg>`;
+  }
+  const num = (x, y, a, b, size = 6) => `<text x="${x}" y="${y}" text-anchor="middle" class="tvg-wnum tvg-was" style="font-size:${size}px">${a}</text><text x="${x}" y="${y}" text-anchor="middle" class="tvg-wnum tvg-now" style="font-size:${size}px">${b}</text>`;
+  const FIG_ARENA = {
+    scene: arena({focus: 'scene'}),
+    you: arena({focus: 'you', extra: `<rect x="18" y="44.5" width="20" height="5" rx="1" class="tvg-flash"/>${num(28, 49, 'a=2', 'a=1', 4.6)}`}),
+    them: arena({focus: 'them', extra: `<text x="273" y="19.5" text-anchor="middle" class="tvg-wnum" style="font-size:4.6px">b=?</text>`}),
+    cards: cardsFig(true),
+    keys: arena({extra: `${num(160, 10, '1', '2', 6)}<g class="tvg-press"><rect x="254" y="84" width="50" height="8" rx="1" fill="#111" stroke="#FFF" stroke-width=".8"/><text x="279" y="90" text-anchor="middle" class="tvg-key" style="font-size:4.4px">END →</text></g>`}),
+    note: arena({extra: `<rect x="287" y="70" width="17" height="5" rx="1" class="tvg-wkey tvg-btn-pulse"/>
+      <g class="tvg-pop-up"><rect x="214" y="24" width="90" height="42" rx="2" class="tvg-note"/>
+      ${[33, 41, 49, 57].map((y, i) => `<line x1="222" y1="${y}" x2="${i === 3 ? 262 : 296}" y2="${y}" class="tvg-line tvg-l${i}" style="stroke-width:2.4"/>`).join('')}</g>`}),
+    record: recordFig(true),
+  };
+  // The Record: the latest feedback box at the top takes the newest entry; the full record below grows at the bottom and
+  // moves up. In the Immersive view the Record is a drawer that RECORD opens from the right, and the latest feedback also
+  // shows at the upper left.
+  function recordFig(isArena) {
+    const panel = (x, y, w, h) => {
+      const lines = [0, 1, 2, 3, 4].map(i => `<rect x="${x + 6}" y="${y + 36 + i * 10}" width="${[w * .62, w * .44, w * .7, w * .52, w * .6][i]}" height="3.4" rx="1.7" class="tvg-rline${i === 4 ? ' tvg-new' : ''}"/>`).join('');
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" class="tvg-paper"/>
+        <rect x="${x + 6}" y="${y + 5}" width="${w * .26}" height="4" rx="1" fill="#161616"/><rect x="${x + w - 26}" y="${y + 3.5}" width="20" height="7" rx="1" class="tvg-latestbtn"/>
+        <rect x="${x + 4}" y="${y + 14}" width="${w - 8}" height="16" rx="1.5" class="tvg-latest"/>
+        <rect x="${x + 8}" y="${y + 19}" width="${w * .3}" height="2.4" rx="1.2" fill="#9A9488"/>
+        <rect x="${x + 8}" y="${y + 24}" width="${w * .55}" height="2.4" rx="1.2" class="tvg-was" fill="#9A9488"/><rect x="${x + 8}" y="${y + 24}" width="${w * .42}" height="2.4" rx="1.2" class="tvg-now" style="fill:${C}"/>
+        <clipPath id="tvgRc${isArena ? 'a' : 'c'}"><rect x="${x}" y="${y + 33}" width="${w}" height="${h - 33}"/></clipPath>
+        <g clip-path="url(#tvgRc${isArena ? 'a' : 'c'})"><g class="tvg-scroll">${lines}</g></g>`;
+    };
+    if (!isArena) return `<svg viewBox="0 0 320 100">${panel(96, 2, 128, 96)}</svg>`;
+    return arena({extra: `<rect x="232" y="3" width="18" height="5" rx="1" class="tvg-wkey tvg-btn-pulse"/>
+      <rect x="14" y="15" width="86" height="12" rx="1.5" class="tvg-flashw"/>
+      <g class="tvg-drawer">${panel(214, 10, 96, 88)}</g>`});
+  }
+  // A card is clicked, flies up into the effect line, the line appears; then the card is back in the hand. The fan in the
+  // Immersive picture is set by a rotation on an outer group; only an inner group moves, so the two never interfere.
+  function cardsFig(isArena) {
+    const y0 = isArena ? 70 : 52, w = isArena ? 18 : 32, h = isArena ? 26 : 42, xs = isArena ? [100, 118, 136] : [118, 160, 202], rot = isArena ? [-9, 0, 9] : [0, 0, 0];
+    const sy = isArena ? 50 : 8, mid = xs[1], sw = isArena ? 96 : 124, sh = isArena ? 14 : 22, fs = isArena ? 8 : 13;
+    const card = (x, r, i) => `<g transform="rotate(${r} ${x} ${y0 + h})"><g class="${i === 1 ? 'tvg-play' : ''}">
+      <rect x="${x - w / 2}" y="${y0}" width="${w}" height="${h}" rx="${isArena ? 2 : 4}" class="tvg-cardface"/>
+      <circle cx="${x}" cy="${y0 + h * .38}" r="${w * .19}" class="tvg-ink" style="stroke:${C}${isArena ? ';stroke-width:1.4' : ''}"/><rect x="${x - w * .28}" y="${y0 + h * .72}" width="${w * .56}" height="${isArena ? 2 : 3}" rx="1" fill="#B9B3A7"/></g></g>`;
+    const strip = `<g class="tvg-strip"><rect x="${mid - sw / 2}" y="${sy}" width="${sw}" height="${sh}" rx="2" class="tvg-paper"/>
+        <circle cx="${mid - sw / 2 + sh / 2 + 2}" cy="${sy + sh / 2}" r="${sh * .23}" class="tvg-ink" style="stroke:${C}"/><text x="${mid - sw / 2 + sh + 6}" y="${sy + sh * .68}" class="tvg-mono" style="font-size:${fs}px">→</text>
+        <rect x="${mid - sw * .14}" y="${sy + sh * .18}" width="${sw * .6}" height="${sh * .64}" rx="1.5" class="tvg-chip"/><text x="${mid + sw * .16}" y="${sy + sh * .68}" text-anchor="middle" class="tvg-mono" style="font-size:${fs}px">2 → 1</text></g>`;
+    const hand = xs.map((x, i) => card(x, rot[i], i)).join('');
+    const cursor = `<g transform="translate(${mid + 3} ${y0 + h * .55})${isArena ? ' scale(.6)' : ''}"><path d="M0 0V15L4 11L7 17L9.5 16L6.5 10H12Z" class="tvg-cursor"/></g>`;
+    if (isArena) return arena({cards: false, extra: strip + hand + cursor});
+    return `<svg viewBox="0 0 320 100">${strip}${hand}${cursor}</svg>`;
+  }
   function hudFig(focus) {
     const box = (x, w, side) => `<rect x="${x}" y="18" width="${w}" height="64" rx="3" class="tvg-paper${focus === side ? ' tvg-focus' : ''}"/>`;
     return `<svg viewBox="0 0 320 100">${box(14, 118, 'you')}${box(140, 40, 'turn')}${box(188, 118, 'them')}
@@ -4020,7 +4113,8 @@ body[data-share] .tv-share-off{display:none}
     const step = steps[index], text = step[zh() ? 'zh' : 'en'];
     root.querySelector('.tv-guide-count').textContent = `${index + 1} / ${steps.length}`;
     root.querySelector('#tvGuideTitle').textContent = text[0];
-    const fig = root.querySelector('.tv-guide-fig'); fig.innerHTML = FIG[step.fig] || ''; fig.hidden = !FIG[step.fig];
+    const pic = (document.body.classList.contains('tv-arena') && FIG_ARENA[step.fig]) || FIG[step.fig] || '';
+    const fig = root.querySelector('.tv-guide-fig'); fig.innerHTML = pic; fig.hidden = !pic;
     root.querySelector('.tv-guide-text').textContent = text[1];
     root.querySelector('.tv-guide-skip').textContent = ui('skip');
     root.querySelector('.tv-guide-skip').hidden = index === steps.length - 1;
